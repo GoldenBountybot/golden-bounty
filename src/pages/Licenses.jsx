@@ -5,12 +5,22 @@ import { base44 } from '@/api/base44Client';
 
 export default function Licenses() {
   const [certImg, setCertImg] = useState('https://media.base44.com/images/public/6a5698edffaa42a5b6637776/72507a602_file_00000000a6708208b5597e69d94d4e75.png');
+  const [certReady, setCertReady] = useState(false);
 
   useEffect(() => {
     base44.entities.SiteSetting.filter({ name: 'license_certificate', active: true })
       .then(list => { if (list[0]?.image_url) setCertImg(list[0].image_url); })
       .catch(() => {});
   }, []);
+
+  // Preload the certificate image fully before showing it
+  useEffect(() => {
+    if (!certImg) return;
+    setCertReady(false);
+    const im = new Image();
+    im.onload = () => setCertReady(true);
+    im.src = certImg;
+  }, [certImg]);
 
   return (
     <InfoLayout title="Licenses" icon={Award}>
@@ -48,13 +58,12 @@ export default function Licenses() {
         {/* Certificate image — fetched from SiteSetting("license_certificate") */}
         <div className="dash-card p-4 flex flex-col items-center gap-3" style={{ animation: 'dashFadeIn 400ms ease both' }}>
           <p className="text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: 'rgba(212,175,55,0.85)' }}>Certificate of Adhesion</p>
-          {certImg ? (
+          {certImg && certReady ? (
             <img src={certImg} alt="Certificate of Adhesion" className="w-full h-auto rounded-xl" style={{ border: '1px solid rgba(212,175,55,0.3)' }} />
           ) : (
             <div className="w-full aspect-[4/3] rounded-xl flex flex-col items-center justify-center gap-2 text-center" style={{ border: '2px dashed rgba(212,175,55,0.35)', background: 'rgba(255,255,255,0.02)' }}>
-              <Award className="w-10 h-10" style={{ color: 'rgba(212,175,55,0.5)' }} />
-              <p className="text-[12px] font-semibold" style={{ color: 'rgba(255,255,255,0.55)' }}>Certificate image coming soon</p>
-              <p className="text-[10px] max-w-[220px]" style={{ color: 'rgba(255,255,255,0.4)' }}>The official Certificate of Adhesion will be displayed here.</p>
+              <div className="w-8 h-8 border-4 rounded-full animate-spin" style={{ borderColor: 'rgba(212,175,55,0.25)', borderTopColor: '#D4AF37' }} />
+              <p className="text-[12px] font-semibold" style={{ color: 'rgba(255,255,255,0.55)' }}>Loading certificate…</p>
             </div>
           )}
         </div>
