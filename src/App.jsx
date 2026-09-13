@@ -150,8 +150,16 @@ const AuthenticatedApp = () => {
     return () => clearTimeout(t);
   }, [showLoadingScreen]);
 
+  // The promo/referral check runs while the loading screen is still up, so the
+  // promo code banner is ready the instant the app opens (it used to wait for
+  // the loading screen to finish, then do a slow referral check, then navigate).
   if (showLoadingScreen) {
-    return <AppLoadingScreen progress={loadProgress} />;
+    return (
+      <>
+        <PromoWelcomeGate />
+        <AppLoadingScreen progress={loadProgress} />
+      </>
+    );
   }
 
   // Handle authentication errors
