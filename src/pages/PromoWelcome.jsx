@@ -13,7 +13,6 @@ export default function PromoWelcome() {
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   const [profile, setProfile] = useState(null);
-  const [checking, setChecking] = useState(true);
 
   useEffect(() => {
     (async () => {
@@ -47,7 +46,6 @@ export default function PromoWelcome() {
         }
         setProfile(me);
       } catch { /* ignore */ }
-      setChecking(false);
     })();
   }, []);
 
@@ -91,11 +89,7 @@ export default function PromoWelcome() {
           <FadeImage src={BANNER} alt="Use promo code to get $1 USDT — only for Stack" className="w-full h-auto block" />
         </div>
 
-        {checking ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-7 h-7 animate-spin" style={{ color: '#D4AF37' }} />
-          </div>
-        ) : done || claimed ? (
+        {done || claimed ? (
           <div className="dash-card p-5 flex flex-col items-center gap-3 text-center" style={{ animation: 'dashFadeIn 400ms ease both' }}>
             <div className="flex items-center justify-center w-14 h-14 rounded-full" style={{ background: 'rgba(52,211,153,0.14)', border: '1px solid rgba(52,211,153,0.45)' }}>
               <Check className="w-7 h-7" style={{ color: '#34d399' }} />
