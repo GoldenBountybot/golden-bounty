@@ -43,6 +43,20 @@ export default function TelegramSignIn({ onSignedIn }) {
         <p className="text-[#f5e6c8]/60 text-xs">
           Launch the app from our Telegram bot to sign in with your Telegram account.
         </p>
+        <a
+          href="https://t.me/GoldenBountybot"
+          target="_blank"
+          rel="noopener"
+          className="mt-2 inline-flex items-center gap-2 px-6 py-3 rounded-xl font-cinzel text-sm font-bold transition-transform active:scale-[0.98]"
+          style={{
+            background: 'linear-gradient(to bottom,#f5c542,#c8881e)',
+            color: '#2a1a06',
+            border: '1px solid rgba(214,178,98,0.7)',
+            boxShadow: '0 8px 26px rgba(0,0,0,0.55), 0 0 18px rgba(214,178,98,0.25)',
+          }}
+        >
+          <Send className="w-4 h-4" /> Open Golden Bounty Bot
+        </a>
       </div>
     );
   }
