@@ -114,6 +114,7 @@ export function useCrashGame() {
   const settlePromiseRef = useRef(null); // latest settleBet chain — awaited before auto-bet beginRound
   const lastMultPushRef = useRef(0);     // throttle React state updates for the multiplier
   const lastLivePushRef = useRef(0);     // throttle React state updates for the live-bet list
+  const staggerRef = useRef(null);       // full bot list for the round, revealed a slice per second during the betting window
 
   // Fetch the player's display name once so their bet shows at the top of the list.
   useEffect(() => {
@@ -212,7 +213,18 @@ export function useCrashGame() {
       betsRef.current = reset;
       setBets(reset);
 
-      liveRef.current = genLiveBets(data.round_id);
+      // Bots join the round gradually: during the betting window the raf
+      // loop reveals a slice of the list every second, so the visible bet
+      // count climbs until the full list is visible exactly at takeoff.
+      // If the round is already past betting (late join), show everyone at once.
+      const fullBots = genLiveBets(data.round_id);
+      if (data.phase === 'waiting') {
+        staggerRef.current = { round: data.round_id, list: fullBots };
+        liveRef.current = [];
+      } else {
+        staggerRef.current = null;
+        liveRef.current = fullBots;
+      }
       setLiveBets(liveRef.current);
       // Re-insert the player's auto-bet entries at the top of the fresh list.
       syncPlayerEntries();
@@ -273,6 +285,23 @@ export function useCrashGame() {
       if (ph === 'waiting') {
         if (waitStartRef.current > 0) {
           const left = Math.max(0, WAIT_MS - (now - waitStartRef.current));
+
+          // Reveal the round's bots a slice per second through the betting
+          // window — never all at once. ceil() means the last slice lands the
+          // frame before takeoff, so the full list is visible when it runs.
+          const stagger = staggerRef.current;
+          if (stagger && stagger.round === roundIdRef.current) {
+            const frac = Math.min(1, Math.max(0, now - waitStartRef.current) / WAIT_MS);
+            const target = Math.ceil(stagger.list.length * frac);
+            const shownBots = liveRef.current.filter((lb) => !lb.isPlayer);
+            if (shownBots.length < target) {
+              liveRef.current = [
+                ...liveRef.current.filter((lb) => lb.isPlayer),
+                ...stagger.list.slice(0, target),
+              ];
+              setLiveBets(liveRef.current);
+            }
+          }
           if (Math.abs(left - lastCountdownRef.current) >= 100 || left === 0) {
             lastCountdownRef.current = left;
             setCountdown(left);
