@@ -29,6 +29,7 @@ const appLink = (param = 'play') => `https://t.me/${BOT}?startapp=${param}`;
 const playKeyboard = [
   [{ text: '🎰 Play Golden Bounty', url: appLink() }],
   [{ text: '🎁 Refer & Earn', callback_data: 'refer' }],
+  [{ text: '📡 Join Channel', url: 'https://t.me/golden_bounty' }],
 ];
 
 async function sendReferCard(chatId: number, tgId: number) {
