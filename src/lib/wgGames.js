@@ -26,7 +26,6 @@ const ROWS = [
   '3023|Fortune Dragon|2',
   '3019|Treasure Bowl|2',
   '3020|Animal Kingdom|2',
-  '3022|Fishing Master|2',
   '3025|Black Myth: Wukong|2',
   '3012|World Cup|2',
   '3014|Dragon vs Tiger|2',
