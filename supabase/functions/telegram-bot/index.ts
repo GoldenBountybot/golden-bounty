@@ -29,7 +29,7 @@ const appLink = (param = 'play') => `https://t.me/${BOT}?startapp=${param}`;
 const playKeyboard = [
   [{ text: '🎰 Play Golden Bounty', url: appLink() }],
   [{ text: '🎁 Refer & Earn', callback_data: 'refer' }],
-  [{ text: '📢 Join Channel', url: 'https://t.me/golden_bounty' }],
+  [{ text: '📢 Community', url: 'https://t.me/golden_bounty' }],
 ];
 
 async function sendReferCard(chatId: number, tgId: number) {
@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
         chat_id: chatId,
         parse_mode: 'HTML',
         text:
-          `👋 <b>Welcome to Golden Bounty${msg.from.first_name ? ', ' + msg.from.first_name : ''}!</b>\n\n` +
+          `👋 <b>Welcome to Golden Bounty!</b>\n\n` +
           'Play games, stack your balance and earn real rewards.\n' +
           (m ? '\n🎁 You joined through a referral link — <b>$1 will be added to your Stack</b> when you open the app.\n' : '') +
           '\nTap below to start playing, or use /refer to get your own referral link.',
