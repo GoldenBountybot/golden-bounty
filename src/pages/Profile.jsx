@@ -723,10 +723,10 @@ export default function Profile() {
         </>
         )}
 
-        {/* Log out */}
+        {/* Log out — hidden */}
         <button
           onClick={() => logout()}
-          className="mx-auto px-6 py-2.5 rounded-[14px] text-sm font-bold transition-all active:scale-95 flex items-center justify-center gap-2"
+          className="hidden mx-auto px-6 py-2.5 rounded-[14px] text-sm font-bold transition-all active:scale-95 flex items-center justify-center gap-2"
           style={{ border: '1px solid rgba(248,113,113,0.3)', background: 'rgba(248,113,113,0.08)', color: '#f87171' }}
         >
           <LogOut className="w-4 h-4" /> {t("Log Out")}
