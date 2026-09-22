@@ -16,7 +16,8 @@ import { ENDORPHINA_CODES } from './endorphinaCodes';
 
 // [slug, display name, thumbnail file]
 const RAW = [
-  ['3-golden-chests', '3 Golden Chests', '371x371-b05f11643c-371x371.png'],
+  ['crown-coins', 'Crown Coins', 'crowncoins-201264b694-371x371.png'],
+
   ['hell-hot-1000', 'Hell Hot 1000', '371x371website-icon-4f3fdc710e-371x371.jpg'],
   ['groovin-tiger', 'Groovin Tiger', '371x371-0bcd1c6f1f-371x371.png'],
   ['gift-of-midas', 'Gift of Midas', '371x371-f676ed9b8c-371x371.jpg'],
@@ -82,7 +83,6 @@ const RAW = [
   ['cash-streak-dice', 'Cash Streak Dice', '371x371-be6502115a-371x371.png'],
   ['lucky-streak-27', 'Lucky Streak 27', 'luckystreak27-eb3257418f-371x371.png'],
   ['cows-and-ufos', 'Cows & UFOs', 'cowsufos-36c933b79c-371x371.png'],
-  ['crown-coins', 'Crown Coins', 'crowncoins-201264b694-371x371.png'],
   ['raging-wings', 'Raging Wings', 'ragingwings-26207e5964-371x371.png'],
   ['blue-slot-dice', 'Blue Slot Dice', 'blueslotdice-db31ebbe30-371x371.png'],
   ['football-mayhem', 'Football Mayhem', 'footballmayhem-e8606ccaaa-371x371.png'],
@@ -249,6 +249,7 @@ const RAW = [
   ['mongol-treasures', 'Mongol Treasures', 'mongol-treasures-6d1c04b605-371x371.png'],
   ['fresh-fruits', 'Fresh Fruits', 'freshfruits-02c1f1fdc8-371x371.png'],
   ['gladiators', 'Gladiators', 'gladiators-3b8c1199e1-371x371.png'],
+  ['3-golden-chests', '3 Golden Chests', '371x371-b05f11643c-371x371.png'],
 ];
 
 // Covers are mirrored onto our own CDN (endorphina.com blocks hotlinking from
