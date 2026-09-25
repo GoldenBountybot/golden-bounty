@@ -2,7 +2,8 @@
 // One edge function handles every wallet action via its path suffix:
 //   POST {base}/authenticate | /balance | /bet | /win | /rollback | /endsession
 // {base} = https://<project>.supabase.co/functions/v1/hacksaw-wallet
-// Auth: every call must carry the API key shared with Hacksaw:
+// Auth (Hacksaw "shared secret" message authentication): every call must carry
+// the secret shared with Hacksaw inside the payload ("secret" field), or via
 //   Authorization: Bearer <key>  or  X-API-Key: <key>
 // Idempotency: transaction_id is unique; duplicate calls replay the stored result.
 import { applyDelta, ensureWallet, preflight, svc } from '../_shared/pgsoft.ts';
@@ -21,12 +22,14 @@ const err = (status: number, code: string, message: string) =>
 
 const CURRENCY = Deno.env.get('HACKSAW_CURRENCY') || 'USD';
 
-function apiKeyOk(req: Request): boolean {
+function apiKeyOk(req: Request, body: Record<string, unknown>): boolean {
   const expected = Deno.env.get('HACKSAW_API_KEY');
   if (!expected) return false;
   const bearer = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
   const header = (req.headers.get('x-api-key') || '').trim();
-  return bearer === expected || header === expected;
+  // Hacksaw shared secret: sent inside the payload on every call.
+  const secret = s(body.secret);
+  return bearer === expected || header === expected || secret === expected;
 }
 
 // Hacksaw payloads may use camelCase or snake_case; accept both.
@@ -146,7 +149,7 @@ async function endSession(body: Record<string, unknown>) {
 const ACTIONS = ['authenticate', 'balance', 'getbalance', 'bet', 'win', 'rollback', 'rollbackbet', 'rollback-bet', 'endsession', 'end-session'];
 
 function route(action: string, body: Record<string, unknown>, req: Request): Response | Promise<Response> {
-  if (!apiKeyOk(req)) return err(401, 'UNAUTHORIZED', 'invalid or missing API key');
+  if (!apiKeyOk(req, body)) return err(401, 'UNAUTHORIZED', 'invalid or missing API key');
   switch (action) {
     case 'authenticate': return authenticate(body);
     case 'balance': case 'getbalance': return balanceOf(body);
