@@ -17,13 +17,22 @@ Base URL: https://ovyrljtgviabkamomjso.supabase.co/functions/v1/hacksaw-wallet
 | Rollback    | https://ovyrljtgviabkamomjso.supabase.co/functions/v1/hacksaw-wallet/rollback |
 | EndSession  | https://ovyrljtgviabkamomjso.supabase.co/functions/v1/hacksaw-wallet/endsession |
 
-Authentication: every call carries the API key shared with Hacksaw —
-'Authorization: Bearer <key>' or 'X-API-Key: <key>' (Supabase secret: HACKSAW_API_KEY).
+Message authentication: **shared secret** — every request carries the secret inside
+the payload (`"secret" field`). The same value is also accepted via
+'Authorization: Bearer <key>' or 'X-API-Key: <key>' headers for operator-side testing.
+The secret will be shared with Hacksaw over a secure channel once issued
+(Supabase secret: HACKSAW_API_KEY).
 
 ## Supabase secrets required
 - HACKSAW_API_KEY — API key agreed with Hacksaw (set once issued)
 - HACKSAW_CURRENCY — optional, defaults to USD
 - HACKSAW_LAUNCH_BASE — Hacksaw game launch base URL (provided with API credentials)
+
+## Answers to Hacksaw's integration questions
+- Message authentication method: shared secret (secret field in the request payload) — no HMAC headers needed.
+- Base wallet credentials: the single shared secret above; no per-call token or partner login is required.
+- We use the default endpoint approach: one base URL, actions routed by path suffix (see table above).
+- We are ready to run the integration against your wallet tester (wallet-tester.hacksawgaming.com) as soon as staging partner credentials are issued.
 
 ## Notes
 - Wallet callbacks: supabase/functions/hacksaw-wallet (single function, path-routed).
