@@ -1,0 +1,180 @@
+// Hacksaw Gaming single-wallet callbacks (operator side).
+// One edge function handles every wallet action via its path suffix:
+//   POST {base}/authenticate | /balance | /bet | /win | /rollback | /endsession
+// {base} = https://<project>.supabase.co/functions/v1/hacksaw-wallet
+// Auth: every call must carry the API key shared with Hacksaw:
+//   Authorization: Bearer <key>  or  X-API-Key: <key>
+// Idempotency: transaction_id is unique; duplicate calls replay the stored result.
+import { applyDelta, ensureWallet, preflight, svc } from '../_shared/pgsoft.ts';
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-api-key, content-type',
+  'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+};
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+
+const err = (status: number, code: string, message: string) =>
+  json({ error: { code, message } }, status);
+
+const CURRENCY = Deno.env.get('HACKSAW_CURRENCY') || 'USD';
+
+function apiKeyOk(req: Request): boolean {
+  const expected = Deno.env.get('HACKSAW_API_KEY');
+  if (!expected) return false;
+  const bearer = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
+  const header = (req.headers.get('x-api-key') || '').trim();
+  return bearer === expected || header === expected;
+}
+
+// Hacksaw payloads may use camelCase or snake_case; accept both.
+const pick = (b: Record<string, unknown>, keys: string[]) => {
+  for (const k of keys) {
+    const v = b[k];
+    if (v !== undefined && v !== null) return v;
+  }
+  return undefined;
+};
+const s = (v: unknown) => (v === undefined || v === null ? '' : String(v).trim());
+const num = (v: unknown) => {
+  const x = Number(v);
+  return Number.isFinite(x) ? x : NaN;
+};
+
+async function authenticate(body: Record<string, unknown>) {
+  const token = s(pick(body, ['sessionToken', 'session_token', 'token']));
+  if (!token) return err(400, 'BAD_REQUEST', 'sessionToken required');
+
+  const { data: sess } = await svc.from('hacksaw_sessions')
+    .select('user_id, valid, expires_at')
+    .eq('session_token', token)
+    .maybeSingle();
+  if (!sess || !sess.valid || new Date(sess.expires_at).getTime() < Date.now()) {
+    return err(404, 'SESSION_NOT_FOUND', 'session invalid or expired');
+  }
+
+  const wallet = await ensureWallet(sess.user_id);
+  if (!wallet) return err(404, 'PLAYER_NOT_FOUND', 'wallet missing');
+
+  return json({ playerId: sess.user_id, currency: CURRENCY, balance: Number(wallet.balance || 0) });
+}
+
+async function balanceOf(body: Record<string, unknown>) {
+  const playerId = s(pick(body, ['playerId', 'player_id']));
+  if (!playerId) return err(400, 'BAD_REQUEST', 'playerId required');
+  const wallet = await ensureWallet(playerId);
+  if (!wallet) return err(404, 'PLAYER_NOT_FOUND', 'wallet missing');
+  return json({ playerId, currency: CURRENCY, balance: Number(wallet.balance || 0) });
+}
+
+// Shared ledger write for bet / win / rollback.
+// On duplicate transaction_id it replays the stored outcome instead of moving funds twice.
+async function settle(kind: string, body: Record<string, unknown>, delta: number): Promise<Response> {
+  const playerId = s(pick(body, ['playerId', 'player_id']));
+  const txId = s(pick(body, ['transactionId', 'transaction_id']));
+  const amount = num(pick(body, ['amount']));
+  if (!playerId || !txId || !Number.isFinite(amount)) {
+    return err(400, 'BAD_REQUEST', 'playerId, transactionId and amount are required');
+  }
+
+  const wallet = await ensureWallet(playerId);
+  if (!wallet) return err(404, 'PLAYER_NOT_FOUND', 'wallet missing');
+
+  const claim = await svc.from('hacksaw_transactions').insert({
+    transaction_id: txId,
+    user_id: playerId,
+    kind,
+    game_id: s(pick(body, ['gameId', 'game_id'])),
+    round_id: s(pick(body, ['roundId', 'round_id'])),
+    amount: delta,
+  }).select('id').single();
+
+  if (claim.error) {
+    const { data: prev } = await svc.from('hacksaw_transactions')
+      .select('amount, balance_after, status')
+      .eq('transaction_id', txId)
+      .maybeSingle();
+    if (!prev) return err(500, 'INTERNAL', claim.error.message);
+    if (prev.status !== 'success') return err(409, 'TRANSACTION_FAILED', 'previous attempt failed');
+    return json({ transactionId: txId, balance: Number(prev.balance_after || 0) });
+  }
+
+  let balance: number;
+  try {
+    balance = await applyDelta(playerId, delta);
+  } catch {
+    await svc.from('hacksaw_transactions').update({ status: 'failed' }).eq('transaction_id', txId);
+    return err(409, 'INSUFFICIENT_FUNDS', 'not enough balance');
+  }
+
+  await svc.from('hacksaw_transactions').update({ balance_after: balance }).eq('transaction_id', txId);
+  return json({ transactionId: txId, balance });
+}
+
+async function rollback(body: Record<string, unknown>) {
+  const playerId = s(pick(body, ['playerId', 'player_id']));
+  const txId = s(pick(body, ['transactionId', 'transaction_id']));
+  const originalId = s(pick(body, ['originalTransactionId', 'original_transaction_id', 'betTransactionId', 'bet_transaction_id']));
+  if (!playerId || !txId || !originalId) {
+    return err(400, 'BAD_REQUEST', 'playerId, transactionId and originalTransactionId are required');
+  }
+
+  const { data: original } = await svc.from('hacksaw_transactions')
+    .select('id, amount, status')
+    .eq('transaction_id', originalId)
+    .maybeSingle();
+  if (!original || original.status !== 'success') {
+    return err(404, 'TRANSACTION_NOT_FOUND', 'original transaction not found');
+  }
+
+  // Credit back whatever the original transaction moved.
+  return settle('rollback', body, -Number(original.amount));
+}
+
+async function endSession(body: Record<string, unknown>) {
+  const playerId = s(pick(body, ['playerId', 'player_id']));
+  const token = s(pick(body, ['sessionToken', 'session_token']));
+  if (!playerId && !token) return err(400, 'BAD_REQUEST', 'playerId or sessionToken required');
+  const q = svc.from('hacksaw_sessions').update({ valid: false });
+  if (token) await q.eq('session_token', token);
+  else await q.eq('user_id', playerId);
+  return json({ success: true });
+}
+
+const ACTIONS = ['authenticate', 'balance', 'getbalance', 'bet', 'win', 'rollback', 'rollbackbet', 'rollback-bet', 'endsession', 'end-session'];
+
+function route(action: string, body: Record<string, unknown>, req: Request): Response | Promise<Response> {
+  if (!apiKeyOk(req)) return err(401, 'UNAUTHORIZED', 'invalid or missing API key');
+  switch (action) {
+    case 'authenticate': return authenticate(body);
+    case 'balance': case 'getbalance': return balanceOf(body);
+    case 'bet': return settle('bet', body, -Math.abs(num(pick(body, ['amount']))));
+    case 'win': return settle('win', body, Math.abs(num(pick(body, ['amount']))));
+    case 'rollback': case 'rollbackbet': case 'rollback-bet': return rollback(body);
+    case 'endsession': case 'end-session': return endSession(body);
+    default: return err(404, 'UNKNOWN_ENDPOINT', 'unknown wallet action: ' + action);
+  }
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return preflight();
+
+  const url = new URL(req.url);
+  let body: Record<string, unknown> = {};
+  const parseBody = async () => {
+    try { body = await req.json(); } catch { body = {}; }
+  };
+
+  const pathAction = (url.pathname.split('/').filter(Boolean).pop() || '').toLowerCase();
+  if (ACTIONS.includes(pathAction)) {
+    await parseBody();
+    return route(pathAction, body, req);
+  }
+
+  // Fallback if the platform cannot route path suffixes.
+  await parseBody();
+  const action = (s(body.action) || url.searchParams.get('action') || '').toLowerCase();
+  return route(action, body, req);
+});
