@@ -5,6 +5,10 @@
 // Auth (Hacksaw "shared secret" message authentication): every call must carry
 // the secret shared with Hacksaw inside the payload ("secret" field), or via
 //   Authorization: Bearer <key>  or  X-API-Key: <key>
+// Responses follow the Hacksaw wallet spec: HTTP 200 on every wallet call with
+// statusCode in the body — 0 = success, non-zero = business error (map below).
+// Only a failed shared-secret check returns a real HTTP status (401) so the
+// Hacksaw wallet tester flags it as an auth problem.
 // Idempotency: transaction_id is unique; duplicate calls replay the stored result.
 import { applyDelta, ensureWallet, preflight, svc } from '../_shared/pgsoft.ts';
 
@@ -17,10 +21,38 @@ const CORS = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
-const err = (status: number, code: string, message: string) =>
-  json({ error: { code, message } }, status);
-
 const CURRENCY = Deno.env.get('HACKSAW_CURRENCY') || 'USD';
+
+// Hacksaw statusCode map (also documented in Hacksaw_Wallet_Information.md).
+const STATUS_CODES: Record<string, number> = {
+  BAD_REQUEST: 1,
+  UNAUTHORIZED: 2,
+  PLAYER_NOT_FOUND: 3,
+  SESSION_NOT_FOUND: 4,
+  INSUFFICIENT_FUNDS: 5,
+  TRANSACTION_NOT_FOUND: 6,
+  TRANSACTION_FAILED: 7,
+  INTERNAL: 9,
+};
+
+// Success envelope: statusCode 0 plus both Hacksaw field names
+// (accountBalance / accountCurrency) and operator field names (balance / currency).
+const ok = (extra: Record<string, unknown>, balance?: number) =>
+  json({
+    statusCode: 0,
+    accountCurrency: CURRENCY,
+    currency: CURRENCY,
+    ...extra,
+    ...(balance !== undefined ? { accountBalance: balance, balance } : {}),
+  });
+
+// Business errors: HTTP 200 + non-zero statusCode + message.
+// A failed secret check keeps HTTP 401.
+const err = (status: number, code: string, message: string) =>
+  json(
+    { statusCode: STATUS_CODES[code] ?? STATUS_CODES.INTERNAL, message, error: { code, message } },
+    code === 'UNAUTHORIZED' ? 401 : 200
+  );
 
 function apiKeyOk(req: Request, body: Record<string, unknown>): boolean {
   const expected = Deno.env.get('HACKSAW_API_KEY');
@@ -61,7 +93,7 @@ async function authenticate(body: Record<string, unknown>) {
   const wallet = await ensureWallet(sess.user_id);
   if (!wallet) return err(404, 'PLAYER_NOT_FOUND', 'wallet missing');
 
-  return json({ playerId: sess.user_id, currency: CURRENCY, balance: Number(wallet.balance || 0) });
+  return ok({ playerId: sess.user_id }, Number(wallet.balance || 0));
 }
 
 async function balanceOf(body: Record<string, unknown>) {
@@ -69,7 +101,7 @@ async function balanceOf(body: Record<string, unknown>) {
   if (!playerId) return err(400, 'BAD_REQUEST', 'playerId required');
   const wallet = await ensureWallet(playerId);
   if (!wallet) return err(404, 'PLAYER_NOT_FOUND', 'wallet missing');
-  return json({ playerId, currency: CURRENCY, balance: Number(wallet.balance || 0) });
+  return ok({ playerId }, Number(wallet.balance || 0));
 }
 
 // Shared ledger write for bet / win / rollback.
@@ -101,7 +133,7 @@ async function settle(kind: string, body: Record<string, unknown>, delta: number
       .maybeSingle();
     if (!prev) return err(500, 'INTERNAL', claim.error.message);
     if (prev.status !== 'success') return err(409, 'TRANSACTION_FAILED', 'previous attempt failed');
-    return json({ transactionId: txId, balance: Number(prev.balance_after || 0) });
+    return ok({ transactionId: txId }, Number(prev.balance_after || 0));
   }
 
   let balance: number;
@@ -113,7 +145,7 @@ async function settle(kind: string, body: Record<string, unknown>, delta: number
   }
 
   await svc.from('hacksaw_transactions').update({ balance_after: balance }).eq('transaction_id', txId);
-  return json({ transactionId: txId, balance });
+  return ok({ transactionId: txId }, balance);
 }
 
 async function rollback(body: Record<string, unknown>) {
@@ -143,7 +175,7 @@ async function endSession(body: Record<string, unknown>) {
   const q = svc.from('hacksaw_sessions').update({ valid: false });
   if (token) await q.eq('session_token', token);
   else await q.eq('user_id', playerId);
-  return json({ success: true });
+  return ok({ success: true });
 }
 
 const ACTIONS = ['authenticate', 'balance', 'getbalance', 'bet', 'win', 'rollback', 'rollbackbet', 'rollback-bet', 'endsession', 'end-session'];
