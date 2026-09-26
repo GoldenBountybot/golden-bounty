@@ -1,6 +1,43 @@
 import { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { getAccountKey } from '@/lib/accountKey';
+import { SUPABASE_URL } from '@/api/supabaseClient';
+
+// ── Provider (B2B) session ─────────────────────────────────────────────
+// When a partner app launches our games via /provider-game, wallet ops are
+// routed to the PARTNER's wallet through the pp-wallet edge function
+// instead of our own wallet. Purely additive: a normal app user never has
+// a pp session, so nothing below changes for them.
+const PP_TOKEN_KEY = 'pp_session_token';
+const PP_CACHE_KEY = 'pp_balance_cache';
+const isProviderSession = (() => {
+  try {
+    if (typeof window === 'undefined') return false;
+    const onPP = window.location.pathname.startsWith('/provider-game');
+    const token = new URLSearchParams(window.location.search).get('sessionToken');
+    if (onPP && token) { sessionStorage.setItem(PP_TOKEN_KEY, token); return true; }
+    return onPP && !!sessionStorage.getItem(PP_TOKEN_KEY);
+  } catch { return false; }
+})();
+const providerToken = isProviderSession
+  ? (() => { try { return sessionStorage.getItem(PP_TOKEN_KEY); } catch { return null; } })()
+  : null;
+export function getProviderSessionToken() { return providerToken; }
+const setPPCache = (v) => { try { sessionStorage.setItem(PP_CACHE_KEY, String(v ?? 0)); } catch {} };
+const ppWallet = async (action, payload = {}) => {
+  const r = await fetch(SUPABASE_URL + '/functions/v1/pp-wallet', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action, session_token: providerToken, ...payload }),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok || data.ok === false) {
+    const err = new Error(data.error || 'provider-wallet-error');
+    err.data = data;
+    throw err;
+  }
+  return data;
+};
 
 // Backend-backed, per-user casino balance.
 // Source of truth = the user's `balance` field on the server (updated by
@@ -26,6 +63,9 @@ let balance = (() => {
     return parseFloat(localStorage.getItem(CACHE_KEY)) || 0;
   } catch { return 0; }
 })();
+if (isProviderSession) {
+  try { balance = parseFloat(sessionStorage.getItem(PP_CACHE_KEY)) || 0; } catch { balance = 0; }
+}
 let committedBalance = balance;   // last backend-confirmed balance
 let uncommittedDelta = 0;   // local gameplay delta not yet pushed to backend
 // Wagering requirement: deposited funds that must be played through (bet in
@@ -57,6 +97,11 @@ const DEMO_START = 1000;
 let demoMode = (() => { try { return localStorage.getItem(DEMO_KEY) === '1'; } catch { return false; } })();
 let demoBalance = (() => { try { const v = parseFloat(localStorage.getItem(DEMO_BAL_KEY)); return isFinite(v) && v > 0 ? v : DEMO_START; } catch { return DEMO_START; } })();
 const setDemoCache = (v) => { try { localStorage.setItem(DEMO_BAL_KEY, String(v ?? 0)); } catch {} };
+if (isProviderSession) {
+  // A leftover local demo flag must never apply to a partner player's rounds.
+  demoMode = false;
+  try { localStorage.setItem(DEMO_KEY, '0'); } catch {}
+}
 
 const notify = () => listeners.forEach((l) => l());
 const setCache = (v) => { try { localStorage.setItem(CACHE_KEY, String(v ?? 0)); } catch {} };
@@ -69,6 +114,22 @@ function setDemoMode(on) {
 }
 
 async function loadBalance() {
+  if (isProviderSession) {
+    try {
+      const data = await ppWallet('balance');
+      const b = Number(data?.balance ?? 0);
+      committedBalance = isFinite(b) ? b : 0;
+      uncommittedDelta = 0;
+      uncommittedWagerDelta = 0;
+      balance = committedBalance;
+      setPPCache(balance);
+      committedWager = 0;
+      wagerRemaining = 0;
+    } catch { /* keep the cached provider balance */ }
+    loaded = true;
+    notify();
+    return;
+  }
   try {
     // Identity + the authoritative wallet are fetched in PARALLEL — waiting for
     // me() before starting getWallet doubled the time before account data
@@ -127,6 +188,7 @@ async function loadBalance() {
 // balance first (which may include an admin-approved deposit) and add our delta
 // on top — so admin credits are never overwritten by gameplay.
 async function flushPersist() {
+  if (isProviderSession) return; // provider money lives in the partner wallet
   // During an active round, uncommittedDelta is just a display mirror of the
   // server-side bet deduction (beginRound already deducted it). Pushing it via
   // commitBalanceDelta would double-deduct on the server. Skip — settleBet
@@ -209,6 +271,7 @@ function addRoundWin(amount) {
 // (which caps the amount and logs a Transaction) instead of commitBalanceDelta
 // (which now rejects positive deltas to prevent free-money hacks).
 async function addRealBalance(amount, type = 'bonus', note = '', claimedLoss = 0) {
+  if (isProviderSession) return { ok: false, error: 'provider-session' };
   const n = Number(amount);
   if (!isFinite(n) || n === 0) return;
   // Free-spin wins are REAL rewards — always credit the real wallet even in
@@ -335,9 +398,14 @@ async function beginRound(bet, gameId, isFreeSpin = false, settleMode = 'fixed',
     return { is_win: null, win_amount: null, round_token: null };
   }
   try {
-    const res = await base44.functions.invoke('beginRound', {
-      bet_amount: bet, game_id: gameId, is_free_spin: isFreeSpin, settle_mode: settleMode, ...extra,
-    });
+    let res;
+    if (isProviderSession) {
+      res = { data: await ppWallet('bet', { bet_amount: bet, game_id: gameId }) };
+    } else {
+      res = await base44.functions.invoke('beginRound', {
+        bet_amount: bet, game_id: gameId, is_free_spin: isFreeSpin, settle_mode: settleMode, ...extra,
+      });
+    }
     const data = res?.data || {};
     pendingRoundToken = data.round_token || null;
     pendingServerWin = Number(data.win_amount ?? 0);
@@ -436,13 +504,23 @@ async function settleBet(betAmount, winAmount, gameId, isFreeSpin = false, prese
     // beginRound). The client's win_amount is IGNORED by the server — it
     // uses the stored server-side decision. If no round_token (legacy call),
     // the server generates the win itself (also server-side).
-    const res = await base44.functions.invoke('settleBet', {
-      round_token: roundTokenOverride || pendingRoundToken,
-      bet_amount: betAmount,
-      win_amount: winAmount,
-      game_id: gameId,
-      is_free_spin: isFreeSpin,
-    });
+    let res;
+    if (isProviderSession) {
+      res = { data: await ppWallet('win', {
+        round_token: roundTokenOverride || pendingRoundToken,
+        bet_amount: betAmount,
+        win_amount: winAmount,
+        game_id: gameId,
+      }) };
+    } else {
+      res = await base44.functions.invoke('settleBet', {
+        round_token: roundTokenOverride || pendingRoundToken,
+        bet_amount: betAmount,
+        win_amount: winAmount,
+        game_id: gameId,
+        is_free_spin: isFreeSpin,
+      });
+    }
     if (!roundTokenOverride) {
       pendingRoundToken = null;
       pendingServerWin = 0;
