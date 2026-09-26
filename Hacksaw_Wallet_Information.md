@@ -34,6 +34,26 @@ The secret will be shared with Hacksaw over a secure channel once issued
 - We use the default endpoint approach: one base URL, actions routed by path suffix (see table above).
 - We are ready to run the integration against your wallet tester (wallet-tester.hacksawgaming.com) as soon as staging partner credentials are issued.
 
+## Response format (Hacksaw wallet spec)
+Every wallet call returns HTTP 200 with a JSON body:
+- Success: `{ "statusCode": 0, "accountBalance": 123.45, "accountCurrency": "USD", "transactionId": "...", "playerId": "..." }`
+  (operator-style `balance` / `currency` fields are included too for compatibility)
+- Business error: `{ "statusCode": <non-zero>, "message": "..." }` — still HTTP 200
+- A failed shared-secret check returns HTTP 401.
+
+statusCode map:
+| statusCode | Meaning |
+|---|---|
+| 0 | OK |
+| 1 | Invalid request (missing/invalid parameters) |
+| 2 | Unauthorized (bad shared secret) |
+| 3 | Player not found |
+| 4 | Session not found or expired |
+| 5 | Insufficient funds |
+| 6 | Transaction not found (rollback target) |
+| 7 | Previous transaction attempt failed |
+| 9 | Internal error |
+
 ## Notes
 - Wallet callbacks: supabase/functions/hacksaw-wallet (single function, path-routed).
 - Game launch: supabase/functions/hacksaw-launch-game (Supabase-JWT protected).
