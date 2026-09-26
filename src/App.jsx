@@ -24,6 +24,7 @@ import JiliGame from './pages/JiliGame';
 import EndorphinaGame from './pages/EndorphinaGame';
 import WgGame from './pages/WgGame';
 import FreeSpin from './pages/FreeSpin';
+import ProviderGame from './pages/ProviderGame';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import PromoWelcome from './pages/PromoWelcome';
@@ -189,6 +190,9 @@ const AuthenticatedApp = () => {
 
       {/* Public lobby — viewable without login */}
       <Route path="/" element={<Home />} />
+
+      {/* Partner (B2B) hosted game — public route, session-token auth via pp-launch */}
+      <Route path="/provider-game" element={<ProviderGame />} />
 
       {/* Everything below requires authentication */}
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
