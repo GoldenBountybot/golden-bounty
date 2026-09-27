@@ -5,6 +5,7 @@ import { base44 } from '@/api/base44Client';
 import { useCasinoBalance } from '@/lib/useCasinoBalance';
 import { useGameSettings } from '@/lib/useGameSettings';
 import GameAssetLoader from '@/components/GameAssetLoader';
+import BalanceCurrency from '@/components/BalanceCurrency';
 import { PLINKO_ASSETS, GAME_BG } from '@/lib/gameAssets';
 import { isMuted, useMute } from '@/lib/soundMute';
 import { startPlinkoMusic, stopPlinkoMusic } from '@/lib/plinkoCasinoMusic';
@@ -371,7 +372,7 @@ export default function Plinko() {
           <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
             <div className="flex items-center gap-1.5 px-2.5 py-1.5" style={{ ...woodBtn }}>
               <Wallet className="w-4 h-4" style={{ color: '#f5c542' }} />
-              <span className="text-xs font-bold tabular-nums" style={{ color: '#f3e2b3', fontFamily: FONT }}>${Number(balance).toFixed(2)}</span>
+              <span className="text-xs font-bold tabular-nums" style={{ color: '#f3e2b3', fontFamily: FONT }}><BalanceCurrency value={Number(balance)} /></span>
             </div>
             <Link to="/dashboard" className="w-8 h-8 flex items-center justify-center" style={{ ...goldBtn }}>
               <Plus className="w-4 h-4" />
@@ -527,7 +528,7 @@ export default function Plinko() {
 
         {/* Stats — wooden tiles */}
         <div className="grid grid-cols-3 gap-2 text-center" style={{ marginTop: '-70px' }}>
-          <Stat label="Balance" value={`$${balance.toFixed(2)}`} />
+          <Stat label="Balance" value={<BalanceCurrency value={balance} />} />
           <Stat label="Bet" value={`$${bet.toFixed(2)}`} />
           <Stat label="Last Win" value={`$${lastWin.toFixed(2)}`} accent={lastWin > 0} />
         </div>
