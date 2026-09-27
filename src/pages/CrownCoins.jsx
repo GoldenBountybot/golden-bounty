@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import GameAssetLoader from '@/components/GameAssetLoader';
+import { GramMark } from '@/components/BalanceCurrency';
+import { isPartnerMode } from '@/lib/partnerMode';
 import { CROWN_COINS_ASSETS, GAME_BG } from '@/lib/gameAssets';
 import GameTitleBar from '@/components/GameTitleBar';
 import BackButton from '@/components/BackButton';
@@ -32,7 +34,7 @@ export default function CrownCoins() {
                 style={{ border: '1px solid rgba(214,178,98,0.45)', background: 'rgba(20,17,13,0.6)' }}
               >
                 <Wallet className="w-3.5 h-3.5 text-yellow-300" />
-                <AnimatedNumber value={Number(balance || 0)} prefix="$" />
+                {isPartnerMode() ? (<><GramMark className="w-3.5 h-3.5" /><AnimatedNumber value={Number(balance || 0)} /></>) : (<AnimatedNumber value={Number(balance || 0)} prefix="$" />)}
               </span>
               <button
                 type="button"
