@@ -115,17 +115,29 @@ function setDemoMode(on) {
 
 async function loadBalance() {
   if (isProviderSession) {
-    try {
-      const data = await ppWallet('balance');
-      const b = Number(data?.balance ?? 0);
-      committedBalance = isFinite(b) ? b : 0;
-      uncommittedDelta = 0;
-      uncommittedWagerDelta = 0;
-      balance = committedBalance;
-      setPPCache(balance);
-      committedWager = 0;
-      wagerRemaining = 0;
-    } catch { /* keep the cached provider balance */ }
+    // The partner wallet (getbalance) is the single source of truth for the
+    // balance shown at launch. Retry a few times on transient network errors
+    // so a single failed fetch can't leave the player on the stale cached
+    // balance from a previous session.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const data = await ppWallet('balance');
+        const b = Number(data?.balance ?? 0);
+        committedBalance = isFinite(b) ? b : 0;
+        uncommittedDelta = 0;
+        uncommittedWagerDelta = 0;
+        balance = committedBalance;
+        setPPCache(balance);
+        committedWager = 0;
+        wagerRemaining = 0;
+        loaded = true;
+        notify();
+        return;
+      } catch (e) {
+        if (attempt === 2) console.warn('provider balance fetch failed after retries', e);
+        else await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
+      }
+    }
     loaded = true;
     notify();
     return;
@@ -595,12 +607,21 @@ export function useCasinoBalance() {
     // at round end, so skipping here is safe.
     const onFocus = () => { if (mounted && !roundActive) loadBalance(); };
     const onHide = () => { if (!roundActive) flushPersist(); };
+    // Partner iframes (Telegram/TG TOP webviews) often don't fire window
+    // 'focus' when the player returns — visibilitychange is the reliable
+    // signal there. Re-fetch the live partner balance so top-ups/withdrawals
+    // are reflected immediately.
+    const onVisible = () => {
+      if (mounted && !roundActive && document.visibilityState === 'visible') loadBalance();
+    };
     window.addEventListener('focus', onFocus);
     window.addEventListener('pagehide', onHide);
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       listeners.delete(l);
       window.removeEventListener('focus', onFocus);
       window.removeEventListener('pagehide', onHide);
+      document.removeEventListener('visibilitychange', onVisible);
       mounted = false;
     };
   }, []);
