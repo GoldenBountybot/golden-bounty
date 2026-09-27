@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { SUPABASE_URL } from '@/api/supabaseClient';
-import AppLoadingScreen from '@/components/AppLoadingScreen';
 import Plinko from './Plinko';
 import Mines from './Mines';
 import HiLo from './HiLo';
@@ -72,7 +71,10 @@ export default function ProviderGame() {
     return () => { alive = false; };
   }, []);
 
-  if (state.status === 'checking') return <AppLoadingScreen progress={60} />;
+  // Partner apps show their own loading screen over the webview, so while the
+  // session is being checked we render only a plain dark backdrop — our
+  // branded loading screen never appears on this page.
+  if (state.status === 'checking') return <div className='min-h-screen bg-slate-950' />;
   if (state.status === 'error') return <ErrorScreen reason={state.reason} />;
   const Game = GAME_COMPONENTS[state.gameId];
   return (
