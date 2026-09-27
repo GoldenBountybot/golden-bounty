@@ -8,6 +8,8 @@ import { useCasinoBalance } from '@/lib/useCasinoBalance';
 import { useGameSettings } from '@/lib/useGameSettings';
 import { useLogActivity } from '@/lib/useLogActivity';
 import GameAssetLoader from '@/components/GameAssetLoader';
+import BalanceCurrency, { GramMark } from '@/components/BalanceCurrency';
+import { isPartnerMode } from '@/lib/partnerMode';
 import { MINES_ASSETS, GAME_BG } from '@/lib/gameAssets';
 import { isMuted, useMute } from '@/lib/soundMute';
 import { startMinesMusic, stopMinesMusic } from '@/lib/minesSound';
@@ -318,9 +320,9 @@ export default function Mines() {
         {/* Balance bar */}
         <WesternFrame className="px-2.5 py-1.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
-            <DollarSign className="w-4 h-4 text-amber-300" />
+            {isPartnerMode() ? <GramMark className="w-4 h-4" /> : <DollarSign className="w-4 h-4 text-amber-300" />}
             <span className="text-[9px] tracking-widest text-amber-300/70" style={W}>BAL</span>
-            <span className="text-sm text-amber-200 tabular-nums" style={W}>${balance.toFixed(2)}</span>
+            <span className="text-sm text-amber-200 tabular-nums" style={W}><BalanceCurrency value={balance} /></span>
           </div>
           <div className="flex items-center gap-2">
             <span className="text-[9px] tracking-widest text-amber-300/70" style={W}>PROFIT</span>
