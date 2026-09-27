@@ -37,7 +37,7 @@ export default function GameHeader({ title, balance }) {
                  <Wallet className="w-3.5 h-3.5 text-yellow-300" />
                  {partner ? (
                    <>
-                     <GramMark className="w-3.5 h-3.5" />
+                     <GramMark className="w-3 h-3" />
                      <AnimatedNumber value={balance} />
                    </>
                  ) : (
