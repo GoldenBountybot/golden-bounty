@@ -1,13 +1,15 @@
 import React from 'react';
 import { isPartnerMode } from '@/lib/partnerMode';
 
-// GRAM coin mark — the currency shown by partner (B2B) apps instead of '$'.
+// Official GRAM coin mark (source: ton.org media assets) — the currency shown
+// by partner (B2B) apps instead of '$'.
 export function GramMark({ className = 'w-3 h-3' }) {
   return (
-    <svg viewBox="0 0 20 20" className={className} aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-0.18em', marginRight: 1.5 }}>
-      <circle cx="10" cy="10" r="9.2" fill="#1c1710" stroke="#d6b262" strokeWidth="1.4" />
-      <circle cx="10" cy="10" r="7.4" fill="none" stroke="#8a6d33" strokeWidth="0.6" />
-      <text x="10" y="13.8" textAnchor="middle" fontSize="10" fontWeight="700" fill="#f5c542" fontFamily="Arial, Helvetica, sans-serif">G</text>
+    <svg viewBox="0 0 100 100" className={className} aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-0.18em', marginRight: 1.5 }}>
+      <rect width="100" height="100" rx="50" fill="#30A1F5" />
+      <rect x="0.5" y="0.5" width="99" height="99" rx="49.5" stroke="#000" strokeOpacity="0.06" />
+      <path d="M60.41 26.75H39.59c-2.772 0-4.159 0-5.413.388a8.691 8.691 0 0 0-3.028 1.653c-1.005.846-1.754 2.012-3.254 4.344L21.277 43.43c-.99 1.54-1.486 2.311-1.62 3.122-.119.715-.04 1.45.228 2.123.304.764.951 1.411 2.247 2.707l24.59 24.59c1.148 1.148 1.721 1.722 2.383 1.936.582.19 1.208.19 1.79 0 .661-.214 1.235-.788 2.382-1.935l24.591-24.591c1.296-1.296 1.943-1.943 2.247-2.707a3.982 3.982 0 0 0 .228-2.123c-.134-.81-.63-1.581-1.62-3.122l-6.618-10.295c-1.5-2.332-2.25-3.498-3.254-4.344a8.692 8.692 0 0 0-3.028-1.653c-1.255-.388-2.64-.388-5.414-.388z" fill="#fff" />
+      <path d="M56.469 34.871c.338-.914 1.631-.914 1.97 0l2.337 6.317c.14.38.44.679.819.82l6.317 2.337c.914.338.914 1.63 0 1.97l-6.317 2.337c-.38.14-.679.44-.82.818l-2.337 6.317c-.338.915-1.631.915-1.97 0l-2.337-6.317c-.14-.379-.44-.678-.819-.818l-6.316-2.338c-.915-.338-.915-1.631 0-1.97l6.316-2.337c.38-.14.679-.44.82-.819l2.337-6.317z" fill="#30A1F5" />
     </svg>
   );
 }
