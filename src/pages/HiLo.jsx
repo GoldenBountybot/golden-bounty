@@ -3,6 +3,7 @@ import { ArrowUp, ArrowDown, RotateCcw, Minus, Plus, Wallet, CircleDollarSign, T
 import BackButton from '@/components/BackButton';
 import GameTitleBar from '@/components/GameTitleBar';
 import GameAssetLoader from '@/components/GameAssetLoader';
+import BalanceCurrency from '@/components/BalanceCurrency';
 import { HILO_ASSETS, GAME_BG } from '@/lib/gameAssets';
 import { useCasinoBalance } from '@/lib/useCasinoBalance';
 import { useGameSettings } from '@/lib/useGameSettings';
@@ -357,7 +358,7 @@ export default function HiLo() {
                 style={{ border: `1px solid ${GOLD}`, background: DEEP_BLACK, color: GOLD_BRIGHT }}
               >
                 <Wallet className="w-3.5 h-3.5" style={{ color: GOLD_BRIGHT }} />
-                ${balance.toFixed(2)}
+                <BalanceCurrency value={balance} />
               </span>
               <button
                 type="button"
@@ -413,7 +414,7 @@ export default function HiLo() {
 
         {/* Statistics — 3 premium boxes */}
         <div className="grid grid-cols-3 gap-2 w-full">
-          <StatBox label="Balance" value={`$${balance.toFixed(2)}`} icon={<Wallet className="w-3 h-3" />} />
+          <StatBox label="Balance" value={<BalanceCurrency value={balance} />} icon={<Wallet className="w-3 h-3" />} />
           <StatBox label="Pot" value={`$${pot.toFixed(2)}`} icon={<CircleDollarSign className="w-3 h-3" />} />
           <StatBox label="Streak" value={`${streak}x`} icon={<Trophy className="w-3 h-3" />} />
         </div>
