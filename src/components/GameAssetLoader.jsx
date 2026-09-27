@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { preloadAssets } from '@/lib/assetPreloader';
 import AppLoadingScreen from '@/components/AppLoadingScreen';
+import { isPartnerMode } from '@/lib/partnerMode';
 
 // Game loading screen that shows REAL preload progress (0% → 100%) while all
 // the game's image assets are fetched in parallel and decoded. Only once
@@ -10,6 +11,11 @@ import AppLoadingScreen from '@/components/AppLoadingScreen';
 // A minimum display time (`minDuration`) keeps the branded intro visible even
 // when assets resolve instantly from the browser cache, so the transition
 // never feels jarring on a fast connection.
+//
+// Partner (B2B) mode: when the game is served to a partner app through
+// /provider-game, our branded loading screen stays hidden — the partner app
+// shows its own loading UI. Assets are still preloaded silently and `onDone`
+// still fires, so the game still appears fully-formed.
 export default function GameAssetLoader({
   title = 'Loading',
   assets = [],
@@ -20,6 +26,8 @@ export default function GameAssetLoader({
   const [progress, setProgress] = useState(0);
   const doneRef = useRef(false);
   const assetsDoneRef = useRef(false);
+  const partner = isPartnerMode();
+  const minMs = partner ? 0 : minDuration;
 
   useEffect(() => {
     let cancelled = false;
@@ -35,7 +43,7 @@ export default function GameAssetLoader({
     const minTimer = setTimeout(() => {
       // If assets finished before the minimum display time, finish now.
       if (assetsDoneRef.current) finish();
-    }, minDuration);
+    }, minMs);
 
     // No safety timeout: the user explicitly wants to wait as long as needed
     // so that no symbol/image pops in after the game appears. The browser's
@@ -47,7 +55,7 @@ export default function GameAssetLoader({
       if (p >= 100) {
         assetsDoneRef.current = true;
         const elapsed = performance.now() - start;
-        if (elapsed >= minDuration) finish();
+        if (elapsed >= minMs) finish();
         // else: minTimer will fire finish() once minDuration is reached
       }
     }, false, true).then(() => {
@@ -55,7 +63,7 @@ export default function GameAssetLoader({
       assetsDoneRef.current = true;
       setProgress(100);
       const elapsed = performance.now() - start;
-      if (elapsed >= minDuration) finish();
+      if (elapsed >= minMs) finish();
     });
 
     return () => {
@@ -64,6 +72,9 @@ export default function GameAssetLoader({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Partner (B2B) mode: no branded loading screen — assets preload silently.
+  if (partner) return null;
 
   // Same branded loading screen the app itself opens with — one single
   // loading experience across app entry and every game.
