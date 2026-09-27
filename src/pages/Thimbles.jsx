@@ -390,7 +390,7 @@ export default function Thimbles() {
       {/* Cash display */}
       <div className="w-full max-w-none lg:max-w-[620px] xl:max-w-[700px] mx-auto px-3 pb-1 relative z-10">
         <div className="flex items-center justify-end mt-1.5 px-1">
-          <span className="text-[10px] font-bold tabular-nums" style={{ color: '#a09080' }}>{isPartnerMode() ? (<><GramMark className="w-3 h-3" />{balance.toFixed(2)}</>) : (<>Cash: {balance.toFixed(2)} USDT</>)}</span>
+          <span className="text-[10px] font-bold tabular-nums" style={{ color: '#a09080' }}>{isPartnerMode() ? (<><GramMark className="w-2.5 h-2.5" />{balance.toFixed(2)}</>) : (<>Cash: {balance.toFixed(2)} USDT</>)}</span>
         </div>
       </div>
 
