@@ -36,6 +36,13 @@ export default function GameAssetLoader({
     const finish = () => {
       if (cancelled || doneRef.current) return;
       doneRef.current = true;
+      // Game is fully loaded and ready — tell an embedding page (e.g. a
+      // partner app's cross-origin iframe) so its loading overlay can hide at
+      // exactly the right moment. Harmless in our own app, which never runs
+      // inside an iframe.
+      if (window.parent !== window) {
+        window.parent.postMessage({ type: 'game_ready' }, '*');
+      }
       onDone && onDone();
     };
 
