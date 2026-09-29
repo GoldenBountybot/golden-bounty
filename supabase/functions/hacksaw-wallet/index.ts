@@ -40,6 +40,7 @@ const STATUS_CODES: Record<string, number> = {
 const ok = (extra: Record<string, unknown>, balance?: number) =>
   json({
     statusCode: 0,
+    statusMessage: 'OK',
     accountCurrency: CURRENCY,
     currency: CURRENCY,
     ...extra,
@@ -50,7 +51,7 @@ const ok = (extra: Record<string, unknown>, balance?: number) =>
 // A failed secret check keeps HTTP 401.
 const err = (status: number, code: string, message: string) =>
   json(
-    { statusCode: STATUS_CODES[code] ?? STATUS_CODES.INTERNAL, message, error: { code, message } },
+    { statusCode: STATUS_CODES[code] ?? STATUS_CODES.INTERNAL, statusMessage: message, message, error: { code, message } },
     code === 'UNAUTHORIZED' ? 401 : 200
   );
 
@@ -60,7 +61,7 @@ function apiKeyOk(req: Request, body: Record<string, unknown>): boolean {
   const bearer = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
   const header = (req.headers.get('x-api-key') || '').trim();
   // Hacksaw shared secret: sent inside the payload on every call.
-  const secret = s(body.secret);
+  const secret = s(pick(body, ['secret', 'secretKey', 'secret_key', 'apiSecret', 'apiKey']));
   return bearer === expected || header === expected || secret === expected;
 }
 
@@ -79,7 +80,7 @@ const num = (v: unknown) => {
 };
 
 async function authenticate(body: Record<string, unknown>) {
-  const token = s(pick(body, ['sessionToken', 'session_token', 'token']));
+  const token = s(pick(body, ['sessionToken', 'session_token', 'accountToken', 'account_token', 'token']));
   if (!token) return err(400, 'BAD_REQUEST', 'sessionToken required');
 
   const { data: sess } = await svc.from('hacksaw_sessions')
@@ -170,7 +171,7 @@ async function rollback(body: Record<string, unknown>) {
 
 async function endSession(body: Record<string, unknown>) {
   const playerId = s(pick(body, ['playerId', 'player_id']));
-  const token = s(pick(body, ['sessionToken', 'session_token']));
+  const token = s(pick(body, ['sessionToken', 'session_token', 'accountToken', 'account_token']));
   if (!playerId && !token) return err(400, 'BAD_REQUEST', 'playerId or sessionToken required');
   const q = svc.from('hacksaw_sessions').update({ valid: false });
   if (token) await q.eq('session_token', token);
