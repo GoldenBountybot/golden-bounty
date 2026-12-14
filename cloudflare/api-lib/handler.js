@@ -1,5 +1,7 @@
 // Cloudflare Pages Function - the app backend (auth, data, rpc, storage).
 // Deployed automatically with the site; D1 database is bound as env.DB.
+// Player data can spread over DB, DB2, ... - see shard.js for the router.
+import { activeDbs, dbAt, findUser, lookupShard, pickShard, rememberShard } from './shard.js';
 
 function json(data, status) {
   return new Response(JSON.stringify(data), {
@@ -37,17 +39,22 @@ async function currentUser(request, env) {
   const token = header.indexOf('Bearer ') === 0 ? header.slice(7) : '';
   if (!token) return null;
   const row = await env.DB.prepare(
-    'SELECT s.user_id AS id, s.expires_at, u.email FROM app_sessions s JOIN app_users u ON u.id = s.user_id WHERE s.token = ?'
+    'SELECT user_id AS id, expires_at, shard FROM app_sessions WHERE token = ?'
   ).bind(token).first();
   if (!row || Number(row.expires_at) < Date.now()) return null;
-  return { id: row.id, email: row.email, token: token };
+  const shard = Number(row.shard || 0);
+  const db = dbAt(env, shard);
+  const user = await db.prepare('SELECT id, email FROM app_users WHERE id = ?').bind(row.id).first();
+  if (!user) return null;
+  return { id: user.id, email: user.email, token: token, shard: shard, db: db };
 }
 
 async function startSession(env, user) {
   const token = crypto.randomUUID();
   const expires = Date.now() + 30 * 24 * 3600 * 1000;
-  await env.DB.prepare('INSERT INTO app_sessions (token, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)')
-    .bind(token, user.id, expires, Date.now()).run();
+  const shard = typeof user.shard === 'number' ? user.shard : 0;
+  await env.DB.prepare('INSERT INTO app_sessions (token, user_id, expires_at, created_at, shard) VALUES (?, ?, ?, ?, ?)')
+    .bind(token, user.id, expires, Date.now(), shard).run();
   return { access_token: token, user: { id: user.id, email: user.email } };
 }
 
@@ -90,7 +97,10 @@ async function authTelegram(request, env) {
   const tgId = String(tg.id);
   const email = 'tg' + tgId + '@telegram.local';
 
-  let user = await env.DB.prepare('SELECT id, email FROM app_users WHERE telegram_id = ?').bind(tgId).first();
+  const found = await findUser(env, 'telegram_id', tgId);
+  let user = found ? found.user : null;
+  let shard = found ? found.shard : await pickShard(env);
+  let db = dbAt(env, shard);
   let isNew = false;
   if (!user) {
     const id = crypto.randomUUID();
@@ -98,13 +108,15 @@ async function authTelegram(request, env) {
     // No password exists for a Telegram account: the stored hash is random.
     const unusable = await hashPassword(crypto.randomUUID(), salt);
     try {
-      await env.DB.prepare(
+      await db.prepare(
         'INSERT INTO app_users (id, email, password_hash, salt, created_at, telegram_id, telegram_username) VALUES (?, ?, ?, ?, ?, ?, ?)'
       ).bind(id, email, unusable, salt, Date.now(), tgId, tg.username || '').run();
+      await rememberShard(env, id, shard);
       isNew = true;
       user = { id: id, email: email };
     } catch (e) {
-      user = await env.DB.prepare('SELECT id, email FROM app_users WHERE email = ?').bind(email).first();
+      const again = await findUser(env, 'email', email);
+      if (again) { user = again.user; shard = again.shard; db = dbAt(env, shard); }
     }
   }
   if (!user) return fail('Could not create the player account', 500);
@@ -112,13 +124,13 @@ async function authTelegram(request, env) {
   const fullName = [tg.first_name, tg.last_name].filter(Boolean).join(' ') || tg.username || '';
   const now = new Date().toISOString();
   try {
-    await env.DB.prepare(
+    await db.prepare(
       'INSERT INTO profiles (id, email, full_name, avatar_url, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?) ' +
       'ON CONFLICT(id) DO UPDATE SET full_name = excluded.full_name, avatar_url = excluded.avatar_url, updated_at = excluded.updated_at'
     ).bind(user.id, user.email || email, fullName, tg.photo_url || '', now, now).run();
   } catch (e) { /* the profile row is best effort */ }
 
-  const session = await startSession(env, { id: user.id, email: user.email || email });
+  const session = await startSession(env, { id: user.id, email: user.email || email, shard: shard });
   return json({
     session: session,
     is_new_user: isNew,
@@ -137,19 +149,22 @@ async function authSignup(request, env) {
   const email = body && typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
   const password = body && typeof body.password === 'string' ? body.password : '';
   if (!email || password.length < 6) return fail('Email and a password of at least 6 characters are required', 400);
-  const exists = await env.DB.prepare('SELECT id FROM app_users WHERE email = ?').bind(email).first();
+  const exists = await findUser(env, 'email', email);
   if (exists) return fail('An account with this email already exists', 409);
   const id = crypto.randomUUID();
   const salt = crypto.randomUUID();
   const hash = await hashPassword(password, salt);
-  await env.DB.prepare('INSERT INTO app_users (id, email, password_hash, salt, created_at) VALUES (?, ?, ?, ?, ?)')
+  const shard = await pickShard(env);
+  const db = dbAt(env, shard);
+  await db.prepare('INSERT INTO app_users (id, email, password_hash, salt, created_at) VALUES (?, ?, ?, ?, ?)')
     .bind(id, email, hash, salt, Date.now()).run();
+  await rememberShard(env, id, shard);
   try {
     const now = new Date().toISOString();
-    await env.DB.prepare('INSERT INTO profiles (id, email, role, created_at, updated_at) VALUES (?, ?, ?, ?, ?)')
+    await db.prepare('INSERT INTO profiles (id, email, role, created_at, updated_at) VALUES (?, ?, ?, ?, ?)')
       .bind(id, email, 'user', now, now).run();
   } catch (e) {}
-  const session = await startSession(env, { id: id, email: email });
+  const session = await startSession(env, { id: id, email: email, shard: shard });
   return json({ user: { id: id, email: email }, session: session });
 }
 
@@ -158,11 +173,12 @@ async function authLogin(request, env) {
   const email = body && typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
   const password = body && typeof body.password === 'string' ? body.password : '';
   if (!email || !password) return fail('Email and password are required', 400);
-  const user = await env.DB.prepare('SELECT id, email, password_hash, salt FROM app_users WHERE email = ?').bind(email).first();
-  if (!user) return fail('Wrong email or password', 401);
+  const found = await findUser(env, 'email', email);
+  if (!found) return fail('Wrong email or password', 401);
+  const user = found.user;
   const hash = await hashPassword(password, user.salt);
   if (hash !== user.password_hash) return fail('Wrong email or password', 401);
-  const session = await startSession(env, { id: user.id, email: user.email });
+  const session = await startSession(env, { id: user.id, email: user.email, shard: found.shard });
   return json({ user: { id: user.id, email: user.email }, session: session });
 }
 
