@@ -5,6 +5,7 @@ import { isInsideTelegram, tgInitData, tgReady, tgUserId } from '@/lib/telegram'
 import { invoke } from '@/api/supabaseFunctions';
 import { setSession } from '@/api/supabaseAuth';
 import { adoptHandoffSession } from '@/lib/sessionHandoff';
+import { telegramSignIn } from '@/api/telegramAuth';
 
 // Keep one context instance across dev hot-reloads — otherwise a reloaded
 // AuthContext module creates a fresh context that consumers compiled earlier
@@ -66,9 +67,7 @@ export const AuthProvider = ({ children }) => {
         if (session?.user && currentTgId && storedTgId !== currentTgId) {
           try { await supabase.auth.signOut(); } catch { /* already gone */ }
         }
-        const { data } = await invoke('telegramAuth', { initData: tgInitData() });
-        await setSession(data.session);
-        try { if (currentTgId) localStorage.setItem('gb_tg_uid', currentTgId); } catch { /* private mode */ }
+        await telegramSignIn();
         await checkUserAuth();
         return;
       } catch {
