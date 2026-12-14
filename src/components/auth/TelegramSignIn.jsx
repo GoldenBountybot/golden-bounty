@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Loader2, Send } from 'lucide-react';
-import { isInsideTelegram, tgInitData, tgReady, tgUserId } from '@/lib/telegram';
-import { invoke } from '@/api/supabaseFunctions';
-import { setSession } from '@/api/supabaseAuth';
+import { isInsideTelegram, tgReady } from '@/lib/telegram';
+import { telegramSignIn } from '@/api/telegramAuth';
 
 // Signs the player in with their Telegram identity. Inside Telegram this runs
 // automatically; elsewhere it explains that the app opens from the bot.
@@ -14,14 +13,7 @@ export default function TelegramSignIn({ onSignedIn }) {
     setStatus('loading');
     setError('');
     try {
-      const { data } = await invoke('telegramAuth', { initData: tgInitData() });
-      await setSession(data.session);
-      // Remember which Telegram account this session belongs to, so launching
-      // the app from another account in the same client re-authenticates.
-      try {
-        const id = tgUserId();
-        if (id) localStorage.setItem('gb_tg_uid', id);
-      } catch { /* private mode */ }
+      const data = await telegramSignIn();
       onSignedIn?.(data);
     } catch (e) {
       setError(e?.message || 'Sign in failed');
@@ -66,7 +58,7 @@ export default function TelegramSignIn({ onSignedIn }) {
       {status === 'loading' ? (
         <div className="flex items-center gap-2 text-[#f5e6c8]">
           <Loader2 className="w-5 h-5 animate-spin text-[#d4af37]" />
-          <span className="font-cinzel text-sm">Signing you in…</span>
+          <span className="font-cinzel text-sm">Signing you in\u2026</span>
         </div>
       ) : (
         <button onClick={signIn} className="dash-btn-gold px-6 py-3 flex items-center gap-2">
