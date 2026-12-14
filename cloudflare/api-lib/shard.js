@@ -6,10 +6,16 @@
 // not pinned to one player ask every active shard and merge the rows, so lists,
 // leaderboards and admin views still show the complete picture.
 
+import { remoteDbFromEnv } from './remote-d1.js';
+
 const MAX_SHARDS = 4;
 
 function allDbs(env) {
-  return [env.DB, env.DB2, env.DB3, env.DB4].filter(Boolean);
+  const list = [env.DB, env.DB2, env.DB3, env.DB4].filter(Boolean);
+  // A database in a second Cloudflare account is reached over the HTTP API.
+  const remote = remoteDbFromEnv(env);
+  if (remote) list.push(remote);
+  return list;
 }
 
 // Every bound database is used. SHARD_COUNT can cap it (1 = single database)
@@ -67,7 +73,12 @@ export async function pickShard(env) {
 export async function findUser(env, column, value) {
   const dbs = activeDbs(env);
   for (let i = 0; i < dbs.length; i += 1) {
-    const user = await dbs[i].prepare('SELECT * FROM app_users WHERE ' + column + ' = ?').bind(value).first();
+    let user = null;
+    try {
+      user = await dbs[i].prepare('SELECT * FROM app_users WHERE ' + column + ' = ?').bind(value).first();
+    } catch (e) {
+      continue; // one unreachable shard must not block sign-in
+    }
     if (user) {
       await rememberShard(env, user.id, i);
       return { user: user, shard: i, db: dbs[i] };
