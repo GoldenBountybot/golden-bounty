@@ -204,6 +204,24 @@ function buildWhere(searchParams) {
   return { where: clauses.length ? ' WHERE ' + clauses.join(' AND ') : '', binds: binds };
 }
 
+// Shared content that every player reads (settings, banners, game rounds) stays
+// in the primary database; everything else follows its player's shard.
+const CENTRAL_TABLES = new Set(['agent_profiles', 'avatars', 'banners', 'bonus_settings', 'crash_rounds', 'game_settings', 'payment_addresses', 'pending_rounds', 'site_settings', 'task_links']);
+
+function pinnedId(searchParams) {
+  const keys = ['id', 'user_id', 'created_by_id'];
+  for (const key of keys) {
+    const value = searchParams.get(key);
+    if (value && value.indexOf('eq.') === 0) return value.slice(3);
+  }
+  return '';
+}
+
+function shardDbForRead(env, table, shard) {
+  if (CENTRAL_TABLES.has(table) || shard === null) return null;
+  return dbAt(env, shard);
+}
+
 async function dataGet(table, url, env) {
   const order = url.searchParams.get('order');
   const limitRaw = Number(url.searchParams.get('limit') || 1000);
@@ -211,16 +229,53 @@ async function dataGet(table, url, env) {
   const limit = isNaN(limitRaw) ? 1000 : Math.min(Math.max(limitRaw, 1), 5000);
   const offset = isNaN(offsetRaw) ? 0 : Math.max(offsetRaw, 0);
   const w = buildWhere(url.searchParams);
-  let sql = 'SELECT * FROM ' + table + w.where;
+  let orderSql = '';
+  let orderCol = null;
+  let orderDesc = false;
   if (order) {
     const bits = order.split('.');
     const col = ident(bits[0]);
-    if (col) sql += ' ORDER BY ' + col + (bits[1] === 'desc' ? ' DESC' : ' ASC');
+    if (col) {
+      orderCol = col;
+      orderDesc = bits[1] === 'desc';
+      orderSql = ' ORDER BY ' + col + (orderDesc ? ' DESC' : ' ASC');
+    }
   }
-  sql += ' LIMIT ' + limit + ' OFFSET ' + offset;
-  const stmt = env.DB.prepare(sql);
-  const rows = await stmt.bind.apply(stmt, w.binds).all();
-  return json({ data: rows.results || [] });
+  const owner = pinnedId(url.searchParams);
+  const shard = owner ? await lookupShard(env, owner) : null;
+  const pinnedDb = shardDbForRead(env, table, shard);
+  const dbs = pinnedDb ? [pinnedDb] : (CENTRAL_TABLES.has(table) ? [env.DB] : activeDbs(env));
+  if (dbs.length === 1) {
+    const sql = 'SELECT * FROM ' + table + w.where + orderSql + ' LIMIT ' + limit + ' OFFSET ' + offset;
+    const stmt = dbs[0].prepare(sql);
+    const rows = await stmt.bind.apply(stmt, w.binds).all();
+    return json({ data: rows.results || [] });
+  }
+  // Not pinned to one player: ask every active shard and merge, so lists and
+  // leaderboards stay complete while the data itself is spread out.
+  const perShard = limit + offset;
+  const sql = 'SELECT * FROM ' + table + w.where + orderSql + ' LIMIT ' + perShard;
+  let merged = [];
+  for (const db of dbs) {
+    const stmt = db.prepare(sql);
+    const rows = await stmt.bind.apply(stmt, w.binds).all();
+    merged = merged.concat(rows.results || []);
+  }
+  if (orderCol) {
+    merged.sort(function (a, b) {
+      const av = a[orderCol];
+      const bv = b[orderCol];
+      if (av === bv) return 0;
+      if (av === null || av === undefined) return 1;
+      if (bv === null || bv === undefined) return -1;
+      const an = Number(av);
+      const bn = Number(bv);
+      const numeric = String(av).trim() !== '' && String(bv).trim() !== '' && !isNaN(an) && !isNaN(bn);
+      const cmp = numeric ? an - bn : (String(av) < String(bv) ? -1 : 1);
+      return orderDesc ? -cmp : cmp;
+    });
+  }
+  return json({ data: merged.slice(offset, offset + limit) });
 }
 
 async function dataPost(table, request, env) {
@@ -243,10 +298,16 @@ async function dataPost(table, request, env) {
       vals.unshift(crypto.randomUUID());
     }
     const sql = 'INSERT INTO ' + table + ' (' + cols.join(',') + ') VALUES (' + cols.map(() => '?').join(',') + ')';
-    const stmt = env.DB.prepare(sql);
+    let db = env.DB;
+    if (!CENTRAL_TABLES.has(table)) {
+      const owner = row.user_id || row.created_by_id || row.id;
+      const shard = owner ? await lookupShard(env, owner) : null;
+      if (shard !== null) db = dbAt(env, shard);
+    }
+    const stmt = db.prepare(sql);
     await stmt.bind.apply(stmt, vals).run();
     const id = vals[cols.indexOf('id')];
-    const saved = await env.DB.prepare('SELECT * FROM ' + table + ' WHERE id = ?').bind(id).first();
+    const saved = await db.prepare('SELECT * FROM ' + table + ' WHERE id = ?').bind(id).first();
     out.push(saved || { id: id });
   }
   return json({ data: out });
@@ -266,18 +327,26 @@ async function dataPatch(table, url, request, env) {
   }
   if (!sets.length) return fail('Nothing to update', 400);
   const w = buildWhere(url.searchParams);
-  const stmt = env.DB.prepare('UPDATE ' + table + ' SET ' + sets.join(',') + w.where);
-  await stmt.bind.apply(stmt, vals.concat(w.binds)).run();
-  const sel = env.DB.prepare('SELECT * FROM ' + table + w.where);
-  const rows = await sel.bind.apply(sel, w.binds).all();
-  return json({ data: rows.results || [] });
+  const dbs = CENTRAL_TABLES.has(table) ? [env.DB] : activeDbs(env);
+  const out = [];
+  for (const db of dbs) {
+    const stmt = db.prepare('UPDATE ' + table + ' SET ' + sets.join(',') + w.where);
+    await stmt.bind.apply(stmt, vals.concat(w.binds)).run();
+    const sel = db.prepare('SELECT * FROM ' + table + w.where);
+    const rows = await sel.bind.apply(sel, w.binds).all();
+    for (const row of rows.results || []) out.push(row);
+  }
+  return json({ data: out });
 }
 
 async function dataDelete(table, url, env) {
   const w = buildWhere(url.searchParams);
   if (!w.where) return fail('Refusing to delete without a filter', 400);
-  const stmt = env.DB.prepare('DELETE FROM ' + table + w.where);
-  await stmt.bind.apply(stmt, w.binds).run();
+  const dbs = CENTRAL_TABLES.has(table) ? [env.DB] : activeDbs(env);
+  for (const db of dbs) {
+    const stmt = db.prepare('DELETE FROM ' + table + w.where);
+    await stmt.bind.apply(stmt, w.binds).run();
+  }
   return json({ data: [] });
 }
 
