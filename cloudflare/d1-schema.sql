@@ -15,10 +15,10 @@ CREATE TABLE IF NOT EXISTS "profiles" (
   "referred_by" TEXT,
   "tokens" REAL NOT NULL DEFAULT 0,
   "staked_amount" REAL NOT NULL DEFAULT 0,
-  "staked_at" TEXT tz,
-  "last_profit_claim" TEXT tz,
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updated_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "staked_at" TEXT,
+  "last_profit_claim" TEXT,
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updated_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "wallets" (
@@ -27,13 +27,13 @@ CREATE TABLE IF NOT EXISTS "wallets" (
   "balance" REAL NOT NULL DEFAULT 0,
   "wager_remaining" REAL NOT NULL DEFAULT 0,
   "staked_amount" REAL NOT NULL DEFAULT 0,
-  "staked_at" TEXT tz,
-  "last_profit_claim" TEXT tz,
+  "staked_at" TEXT,
+  "last_profit_claim" TEXT,
   "cashback_claimed_loss" REAL NOT NULL DEFAULT 0,
   "banned" INTEGER NOT NULL DEFAULT 0,
   "rtp" REAL,
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updated_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updated_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "transactions" (
@@ -46,8 +46,8 @@ CREATE TABLE IF NOT EXISTS "transactions" (
   "method" TEXT DEFAULT 'stripe',
   "reference" TEXT DEFAULT '',
   "note" TEXT DEFAULT '',
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updated_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updated_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "pending_rounds" (
@@ -61,9 +61,9 @@ CREATE TABLE IF NOT EXISTS "pending_rounds" (
   "settle_mode" TEXT NOT NULL DEFAULT 'fixed' check (settle_mode in ('fixed','cap')),
   "status" TEXT NOT NULL DEFAULT 'pending' check (status in ('pending','settled','expired')),
   "settle_claim" TEXT DEFAULT '',
-  "expires_at" TEXT tz,
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updated_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "expires_at" TEXT,
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updated_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "player_activity" (
@@ -75,7 +75,7 @@ CREATE TABLE IF NOT EXISTS "player_activity" (
   "win" REAL NOT NULL DEFAULT 0,
   "outcome" TEXT NOT NULL DEFAULT 'loss' check (outcome in ('win','loss','push')),
   "multiplier" REAL NOT NULL DEFAULT 0,
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "game_settings" (
@@ -87,8 +87,8 @@ CREATE TABLE IF NOT EXISTS "game_settings" (
   "enabled" INTEGER NOT NULL DEFAULT 1,
   "min_bet" REAL NOT NULL DEFAULT 1,
   "max_bet" REAL NOT NULL DEFAULT 500,
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updated_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updated_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "crash_rounds" (
@@ -102,8 +102,8 @@ CREATE TABLE IF NOT EXISTS "crash_rounds" (
   "crash_at" INTEGER NOT NULL DEFAULT 0,
   "final_multiplier" REAL NOT NULL DEFAULT 1,
   "history" TEXT NOT NULL DEFAULT '[]',
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updated_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updated_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "payment_addresses" (
@@ -117,8 +117,8 @@ CREATE TABLE IF NOT EXISTS "payment_addresses" (
   "color" TEXT DEFAULT '',
   "active" INTEGER NOT NULL DEFAULT 1,
   "order" INTEGER NOT NULL DEFAULT 0,
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updated_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updated_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "solana_deposit_requests" (
@@ -129,8 +129,8 @@ CREATE TABLE IF NOT EXISTS "solana_deposit_requests" (
   "pay_units" INTEGER NOT NULL UNIQUE,
   "status" TEXT NOT NULL DEFAULT 'pending' check (status in ('pending','completed')),
   "signature" TEXT DEFAULT '',
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updated_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updated_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "pgsoft_sessions" (
@@ -139,9 +139,9 @@ CREATE TABLE IF NOT EXISTS "pgsoft_sessions" (
   "session_token" TEXT NOT NULL UNIQUE,
   "game_id" TEXT DEFAULT '',
   "status" TEXT NOT NULL DEFAULT 'active' check (status in ('active','expired')),
-  "expires_at" TEXT tz,
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updated_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "expires_at" TEXT,
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updated_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "pgsoft_transactions" (
@@ -158,7 +158,7 @@ CREATE TABLE IF NOT EXISTS "pgsoft_transactions" (
   "balance_after" REAL NOT NULL DEFAULT 0,
   "updated_time" INTEGER NOT NULL DEFAULT 0,
   "status" TEXT NOT NULL DEFAULT 'success' check (status in ('success','failed')),
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "user_notifications" (
@@ -170,7 +170,7 @@ CREATE TABLE IF NOT EXISTS "user_notifications" (
   "amount" REAL NOT NULL DEFAULT 0,
   "link" TEXT DEFAULT '',
   "read" INTEGER NOT NULL DEFAULT 0,
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "support_messages" (
@@ -182,7 +182,7 @@ CREATE TABLE IF NOT EXISTS "support_messages" (
   "kind" TEXT NOT NULL DEFAULT 'message' check (kind in ('message','agent_request','agent_connected','agent_ended')),
   "show_agent_button" INTEGER NOT NULL DEFAULT 0,
   "read" INTEGER NOT NULL DEFAULT 0,
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "banners" (
@@ -194,8 +194,8 @@ CREATE TABLE IF NOT EXISTS "banners" (
   "link_label" TEXT DEFAULT '',
   "active" INTEGER NOT NULL DEFAULT 1,
   "order" INTEGER NOT NULL DEFAULT 0,
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updated_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updated_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "site_settings" (
@@ -203,8 +203,8 @@ CREATE TABLE IF NOT EXISTS "site_settings" (
   "name" TEXT NOT NULL UNIQUE,
   "image_url" TEXT DEFAULT '',
   "active" INTEGER NOT NULL DEFAULT 1,
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updated_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updated_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "bonus_settings" (
@@ -214,8 +214,8 @@ CREATE TABLE IF NOT EXISTS "bonus_settings" (
   "amount" REAL NOT NULL DEFAULT 0,
   "deposit_percent" REAL NOT NULL DEFAULT 0,
   "active" INTEGER NOT NULL DEFAULT 1,
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updated_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updated_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "task_links" (
@@ -226,8 +226,8 @@ CREATE TABLE IF NOT EXISTS "task_links" (
   "reward" REAL NOT NULL DEFAULT 5,
   "active" INTEGER NOT NULL DEFAULT 1,
   "order" INTEGER NOT NULL DEFAULT 0,
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updated_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updated_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "avatars" (
@@ -235,7 +235,7 @@ CREATE TABLE IF NOT EXISTS "avatars" (
   "gender" TEXT NOT NULL check (gender in ('male','female')),
   "image_url" TEXT NOT NULL,
   "assigned_to" TEXT,
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "x_post_submissions" (
@@ -247,10 +247,10 @@ CREATE TABLE IF NOT EXISTS "x_post_submissions" (
   "status" TEXT NOT NULL DEFAULT 'pending' check (status in ('pending','approved','rejected','expired')),
   "reward" REAL NOT NULL DEFAULT 10,
   "claimed" INTEGER NOT NULL DEFAULT 0,
-  "reviewed_at" TEXT tz,
+  "reviewed_at" TEXT,
   "admin_note" TEXT DEFAULT '',
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updated_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updated_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "agent_profiles" (
@@ -263,8 +263,8 @@ CREATE TABLE IF NOT EXISTS "agent_profiles" (
   "country_name" TEXT NOT NULL DEFAULT '',
   "active" INTEGER NOT NULL DEFAULT 1,
   "description" TEXT DEFAULT '',
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updated_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updated_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "hacksaw_sessions" (
@@ -273,8 +273,8 @@ CREATE TABLE IF NOT EXISTS "hacksaw_sessions" (
   "user_id" TEXT NOT NULL,
   "game_id" TEXT,
   "valid" INTEGER NOT NULL DEFAULT 1,
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "expires_at" TEXT tz NOT NULL
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "expires_at" TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS "hacksaw_transactions" (
@@ -287,7 +287,7 @@ CREATE TABLE IF NOT EXISTS "hacksaw_transactions" (
   "amount" REAL NOT NULL DEFAULT 0,
   "balance_after" REAL,
   "status" TEXT NOT NULL DEFAULT 'success',
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "endorphina_sessions" (
@@ -297,8 +297,8 @@ CREATE TABLE IF NOT EXISTS "endorphina_sessions" (
   "game" TEXT NOT NULL DEFAULT '',
   "currency" TEXT NOT NULL DEFAULT 'USD',
   "status" TEXT NOT NULL DEFAULT 'active',
-  "expires_at" TEXT tz NOT NULL,
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "expires_at" TEXT NOT NULL,
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "endorphina_transactions" (
@@ -313,7 +313,7 @@ CREATE TABLE IF NOT EXISTS "endorphina_transactions" (
   "balance_after" REAL NOT NULL DEFAULT 0,
   "status" TEXT NOT NULL DEFAULT 'ok',
   "response" TEXT,
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
 UNIQUE ("provider_id", "kind")
 );
 
@@ -323,8 +323,8 @@ CREATE TABLE IF NOT EXISTS "jili_sessions" (
   "session_token" TEXT NOT NULL UNIQUE,
   "game_id" INTEGER NOT NULL DEFAULT 0,
   "status" TEXT NOT NULL DEFAULT 'active',
-  "expires_at" TEXT tz,
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "expires_at" TEXT,
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "jili_transactions" (
@@ -338,7 +338,7 @@ CREATE TABLE IF NOT EXISTS "jili_transactions" (
   "delta" REAL NOT NULL DEFAULT 0,
   "balance_after" REAL,
   "status" TEXT NOT NULL DEFAULT 'success',
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "pp_partners" (
@@ -353,7 +353,7 @@ CREATE TABLE IF NOT EXISTS "pp_partners" (
   "min_bet" REAL NOT NULL DEFAULT 0.01,
   "max_bet" REAL NOT NULL DEFAULT 500,
   "games" TEXT [] NOT NULL DEFAULT '{}',
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "pp_sessions" (
@@ -366,8 +366,8 @@ CREATE TABLE IF NOT EXISTS "pp_sessions" (
   "mock_balance" REAL,
   "balance" REAL,
   "valid" INTEGER NOT NULL DEFAULT 1,
-  "expires_at" TEXT tz NOT NULL,
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "expires_at" TEXT NOT NULL,
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "pp_rounds" (
@@ -379,9 +379,9 @@ CREATE TABLE IF NOT EXISTS "pp_rounds" (
   "settle_mode" TEXT NOT NULL,
   "win_amount" REAL NOT NULL,
   "status" TEXT NOT NULL DEFAULT 'pending',
-  "expires_at" TEXT tz NOT NULL,
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "settled_at" TEXT tz
+  "expires_at" TEXT NOT NULL,
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "settled_at" TEXT
 );
 
 CREATE TABLE IF NOT EXISTS "pp_transactions" (
@@ -392,7 +392,7 @@ CREATE TABLE IF NOT EXISTS "pp_transactions" (
   "kind" TEXT NOT NULL,
   "amount" REAL NOT NULL,
   "balance_after" REAL,
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "wg_sessions" (
@@ -401,8 +401,8 @@ CREATE TABLE IF NOT EXISTS "wg_sessions" (
   "token" TEXT NOT NULL UNIQUE,
   "kind_id" TEXT NOT NULL DEFAULT '',
   "status" TEXT NOT NULL DEFAULT 'active',
-  "expires_at" TEXT tz NOT NULL,
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "expires_at" TEXT NOT NULL,
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "wg_transactions" (
@@ -422,5 +422,5 @@ CREATE TABLE IF NOT EXISTS "wg_transactions" (
   "balance_after" REAL NOT NULL DEFAULT 0,
   "status" TEXT NOT NULL DEFAULT 'ok',
   "response" TEXT,
-  "created_at" TEXT tz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "created_at" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
