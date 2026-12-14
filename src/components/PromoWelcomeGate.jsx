@@ -15,6 +15,9 @@ export default function PromoWelcomeGate() {
   useEffect(() => {
     if (!isAuthenticated || !user) return;
     if (user.promo_welcome_seen) return;
+    // Safety net: a device that already skipped the promo screen never lands on it
+    // again, even if the profile flag could not be saved.
+    try { if (localStorage.getItem('gb_promo_welcome_done') === '1') return; } catch { /* private mode */ }
     if (location.pathname === '/promo-welcome') return;
     if (handled.current) return;
     handled.current = true;
