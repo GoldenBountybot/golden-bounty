@@ -6,16 +6,16 @@
 // not pinned to one player ask every active shard and merge the rows, so lists,
 // leaderboards and admin views still show the complete picture.
 
-import { remoteDbFromEnv } from './remote-d1.js';
+import { remoteDbsFromEnv } from './remote-d1.js';
 
-const MAX_SHARDS = 4;
+const MAX_SHARDS = 10;
+// Players a database holds before the next shard starts taking new ones.
+const DEFAULT_CAPACITY = 4000;
 
 function allDbs(env) {
   const list = [env.DB, env.DB2, env.DB3, env.DB4].filter(Boolean);
-  // A database in a second Cloudflare account is reached over the HTTP API.
-  const remote = remoteDbFromEnv(env);
-  if (remote) list.push(remote);
-  return list;
+  // Databases in other Cloudflare accounts are reached over the HTTP API.
+  return list.concat(remoteDbsFromEnv(env));
 }
 
 // Every bound database is used. SHARD_COUNT can cap it (1 = single database)
@@ -52,7 +52,16 @@ export async function rememberShard(env, userId, shard) {
   } catch (e) { /* the directory is best effort */ }
 }
 
-// New players go to the shard holding the fewest, so growth stays balanced.
+// Players fill one database at a time: a shard keeps taking new players until
+// it nears its capacity, then the next shard starts. SHARD_CAPACITY sets the
+// players per database (default 4000) and SHARD_CAPACITY_<n> overrides one.
+function capacityOf(env, index) {
+  const own = Math.floor(Number(env['SHARD_CAPACITY_' + index] || 0));
+  if (own > 0) return own;
+  const shared = Math.floor(Number(env.SHARD_CAPACITY || 0));
+  return shared > 0 ? shared : DEFAULT_CAPACITY;
+}
+
 export async function pickShard(env) {
   const dbs = activeDbs(env);
   if (dbs.length === 1) return 0;
@@ -64,6 +73,10 @@ export async function pickShard(env) {
       if (i >= 0 && i < counts.length) counts[i] = Number(row.total || 0);
     }
   } catch (e) { /* fall back to the first shard */ }
+  for (let i = 0; i < counts.length; i += 1) {
+    if (counts[i] < capacityOf(env, i)) return i;
+  }
+  // Every database is at capacity: use the emptiest so sign-up never breaks.
   let best = 0;
   for (let i = 1; i < counts.length; i += 1) if (counts[i] < counts[best]) best = i;
   return best;
