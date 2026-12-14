@@ -37,7 +37,11 @@ export default function PromoWelcome() {
               avatar_url = r?.data?.image_url || "";
             } catch { /* avatar optional */ }
           }
-          try { await base44.auth.updateMe({ uid, promo_code: promoCode, avatar_url, promo_welcome_seen: true }); } catch { /* ignore */ }
+          // Save the "seen" flag on its own first: if a profile column is missing the
+          // whole UPDATE fails, the flag is never stored, and "Skip for now" just
+          // reloads the app straight back onto this screen.
+          try { await base44.auth.updateMe({ promo_welcome_seen: true }); } catch { /* ignore */ }
+          try { await base44.auth.updateMe({ uid, promo_code: promoCode, avatar_url }); } catch { /* profile fields optional */ }
           me = { ...me, uid, promo_code: promoCode, avatar_url, promo_welcome_seen: true };
         } else {
           // Mark as seen so a future re-registration skips this page.
@@ -77,7 +81,10 @@ export default function PromoWelcome() {
     }
   };
 
-  const goHome = () => { window.location.href = '/'; };
+  const goHome = () => {
+    try { localStorage.setItem('gb_promo_welcome_done', '1'); } catch { /* private mode */ }
+    window.location.href = '/';
+  };
 
   return (
     <div className="relative min-h-screen flex flex-col" style={{ background: '#0D0D0D', fontFamily: SANS }}>
