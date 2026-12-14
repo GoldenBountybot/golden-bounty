@@ -2,8 +2,7 @@ name = "golden-bounty"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-12-01"
 
-# ডেটাবেস (D1) তৈরি হওয়ার পর নিচের অংশ চালু হবে:
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "golden-bounty"
-# database_id = "এখানে-id-বসবে"
+[[d1_databases]]
+binding = "DB"
+database_name = "gamora"
+database_id = "a6da7858-abfd-4b51-b966-028bb34933ef"
