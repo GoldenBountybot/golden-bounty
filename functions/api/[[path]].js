@@ -137,7 +137,8 @@ async function dataGet(table, url, env) {
     if (col) sql += ' ORDER BY ' + col + (bits[1] === 'desc' ? ' DESC' : ' ASC');
   }
   sql += ' LIMIT ' + limit + ' OFFSET ' + offset;
-  const rows = await env.DB.prepare(sql).bind.apply(env.DB.prepare(sql), w.binds).all();
+  const stmt = env.DB.prepare(sql);
+  const rows = await stmt.bind.apply(stmt, w.binds).all();
   return json({ data: rows.results || [] });
 }
 
