@@ -6,5 +6,18 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "golden-bounty",
+      "database_id": "a6da7858-abfd-4b51-b966-028bb34933ef"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "golden-bounty-media"
+    }
+  ]
 }
