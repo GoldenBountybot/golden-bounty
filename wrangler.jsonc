@@ -1,5 +1,5 @@
 {
-  "name": "golden-bounty",
+  "name": "gamora",
   "compatibility_date": "2026-12-01",
   "main": "worker/index.js",
   "assets": {
@@ -10,14 +10,14 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "golden-bounty",
+      "database_name": "gamora",
       "database_id": "a6da7858-abfd-4b51-b966-028bb34933ef"
     }
   ],
   "r2_buckets": [
     {
       "binding": "MEDIA",
-      "bucket_name": "golden-bounty-media"
+      "bucket_name": "gamora"
     }
   ]
 }
