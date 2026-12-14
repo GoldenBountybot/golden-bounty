@@ -29,12 +29,12 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: d1 execute gamora --remote --file=./cloudflare/d1-schema.sql -y
-      - name: Apply D1 schema to shard 2
+      - name: Apply D1 schema to the second account's shard
         continue-on-error: true
         uses: cloudflare/wrangler-action@v4
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN_2 }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID_2 }}
           command: d1 execute gamora-2 --remote --file=./cloudflare/d1-schema.sql -y
       - name: Publish to Cloudflare Pages
         uses: cloudflare/wrangler-action@v4
