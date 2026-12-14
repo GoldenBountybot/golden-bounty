@@ -12,11 +12,13 @@ function allDbs(env) {
   return [env.DB, env.DB2, env.DB3, env.DB4].filter(Boolean);
 }
 
+// Every bound database is used. SHARD_COUNT can cap it (1 = single database)
+// when only part of the shards should take new players.
 export function activeDbs(env) {
   const list = allDbs(env);
-  const wanted = Number(env.SHARD_COUNT || 1);
-  const count = Math.max(1, Math.min(Math.floor(wanted) || 1, list.length, MAX_SHARDS));
-  return list.slice(0, count);
+  const wanted = Math.floor(Number(env.SHARD_COUNT || 0));
+  const count = wanted > 0 ? Math.min(wanted, list.length) : list.length;
+  return list.slice(0, Math.max(1, Math.min(count, MAX_SHARDS)));
 }
 
 export function dbAt(env, index) {
