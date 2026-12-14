@@ -445,3 +445,11 @@ CREATE TABLE IF NOT EXISTS "app_sessions" (
   "expires_at" INTEGER NOT NULL,
   "created_at" INTEGER NOT NULL
 );
+
+-- Which D1 shard holds each player (see cloudflare/api-lib/shard.js)
+CREATE TABLE IF NOT EXISTS "user_shards" (
+  "user_id" TEXT PRIMARY KEY,
+  "shard" INTEGER NOT NULL DEFAULT 0,
+  "created_at" TEXT
+);
+CREATE INDEX IF NOT EXISTS "user_shards_shard_idx" ON "user_shards" ("shard");
