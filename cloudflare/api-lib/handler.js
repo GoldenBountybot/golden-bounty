@@ -321,6 +321,12 @@ export async function handleApi(request, env) {
   if (area === 'rpc') {
     const fn = ident(parts[2]);
     if (!fn) return fail('Bad function name', 400);
+    // Telegram sign-in runs before a session exists, so it skips the auth check.
+    if (parts[2] === 'telegram-auth' && method === 'POST') {
+      const res = await authTelegram(request.clone(), env);
+      if (!res.ok) return res;
+      return json({ data: await res.json() });
+    }
     const user = await currentUser(request, env);
     if (!user) return fail('Not authenticated', 401);
     return fail('Function ' + fn + ' has not been ported to Cloudflare yet', 501);
