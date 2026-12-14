@@ -12,6 +12,11 @@
       "binding": "DB",
       "database_name": "gamora",
       "database_id": "a6da7858-abfd-4b51-b966-028bb34933ef"
+    },
+    {
+      "binding": "DB2",
+      "database_name": "gamora-2",
+      "database_id": "39c65e50-99d3-43fb-a08e-a81c3a984091"
     }
   ],
   "r2_buckets": [
