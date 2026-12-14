@@ -61,11 +61,15 @@ export function remoteDb(options) {
   return { prepare };
 }
 
-// The second account's database, when its details are configured.
-export function remoteDbFromEnv(env) {
-  const accountId = env.CF_ACCOUNT_ID_2;
-  const databaseId = env.CF_D1_DATABASE_ID_2;
-  const token = env.CF_API_TOKEN_2;
-  if (!accountId || !databaseId || !token) return null;
-  return remoteDb({ accountId, databaseId, token });
+// Every extra account's database, in order, when its details are configured.
+// Add another by adding CF_ACCOUNT_ID_3 / CF_D1_DATABASE_ID_3 / CF_API_TOKEN_3.
+export function remoteDbsFromEnv(env) {
+  const list = [];
+  for (let i = 2; i <= 8; i += 1) {
+    const accountId = env['CF_ACCOUNT_ID_' + i];
+    const databaseId = env['CF_D1_DATABASE_ID_' + i];
+    const token = env['CF_API_TOKEN_' + i];
+    if (accountId && databaseId && token) list.push(remoteDb({ accountId, databaseId, token }));
+  }
+  return list;
 }
