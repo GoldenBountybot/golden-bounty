@@ -58,7 +58,7 @@ export default function TelegramSignIn({ onSignedIn }) {
       {status === 'loading' ? (
         <div className="flex items-center gap-2 text-[#f5e6c8]">
           <Loader2 className="w-5 h-5 animate-spin text-[#d4af37]" />
-          <span className="font-cinzel text-sm">Signing you in\u2026</span>
+          <span className="font-cinzel text-sm">Signing you in…</span>
         </div>
       ) : (
         <button onClick={signIn} className="dash-btn-gold px-6 py-3 flex items-center gap-2">
