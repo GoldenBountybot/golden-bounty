@@ -51,6 +51,87 @@ async function startSession(env, user) {
   return { access_token: token, user: { id: user.id, email: user.email } };
 }
 
+const enc = new TextEncoder();
+const toHex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+async function hmac(keyData, message, raw) {
+  const key = await crypto.subtle.importKey('raw', keyData, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(message));
+  return raw ? new Uint8Array(sig) : toHex(sig);
+}
+
+// Telegram Mini App sign-in - the bot is the only identity provider. Telegram
+// signs the launch payload (initData) with the bot token, so a valid signature
+// proves which Telegram account opened the app; no password is ever involved.
+async function authTelegram(request, env) {
+  const botToken = env.TELEGRAM_BOT_TOKEN || env.TG_BOT_TOKEN;
+  if (!botToken) return fail('Telegram bot token is not configured', 500);
+  const body = await request.json().catch(() => null);
+  const initData = body && typeof body.initData === 'string' ? body.initData : '';
+  if (!initData) return fail('Telegram launch data is required', 400);
+
+  const params = new URLSearchParams(initData);
+  const hash = params.get('hash');
+  params.delete('hash');
+  const checkString = [...params.entries()].map(([k, v]) => k + '=' + v).sort().join('\n');
+  const secretKey = await hmac(enc.encode('WebAppData'), botToken, true);
+  const expected = await hmac(secretKey, checkString);
+  if (!hash || expected !== hash) return fail('Invalid Telegram signature', 401);
+
+  const authDate = Number(params.get('auth_date') || 0);
+  if (!authDate || Date.now() / 1000 - authDate > 86400) {
+    return fail('Telegram session expired - reopen the app from the bot', 401);
+  }
+
+  let tg = {};
+  try { tg = JSON.parse(params.get('user') || '{}'); } catch (e) { tg = {}; }
+  if (!tg.id) return fail('Telegram user is missing', 400);
+
+  const tgId = String(tg.id);
+  const email = 'tg' + tgId + '@telegram.local';
+
+  let user = await env.DB.prepare('SELECT id, email FROM app_users WHERE telegram_id = ?').bind(tgId).first();
+  let isNew = false;
+  if (!user) {
+    const id = crypto.randomUUID();
+    const salt = crypto.randomUUID();
+    // No password exists for a Telegram account: the stored hash is random.
+    const unusable = await hashPassword(crypto.randomUUID(), salt);
+    try {
+      await env.DB.prepare(
+        'INSERT INTO app_users (id, email, password_hash, salt, created_at, telegram_id, telegram_username) VALUES (?, ?, ?, ?, ?, ?, ?)'
+      ).bind(id, email, unusable, salt, Date.now(), tgId, tg.username || '').run();
+      isNew = true;
+      user = { id: id, email: email };
+    } catch (e) {
+      user = await env.DB.prepare('SELECT id, email FROM app_users WHERE email = ?').bind(email).first();
+    }
+  }
+  if (!user) return fail('Could not create the player account', 500);
+
+  const fullName = [tg.first_name, tg.last_name].filter(Boolean).join(' ') || tg.username || '';
+  const now = new Date().toISOString();
+  try {
+    await env.DB.prepare(
+      'INSERT INTO profiles (id, email, full_name, avatar_url, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?) ' +
+      'ON CONFLICT(id) DO UPDATE SET full_name = excluded.full_name, avatar_url = excluded.avatar_url, updated_at = excluded.updated_at'
+    ).bind(user.id, user.email || email, fullName, tg.photo_url || '', now, now).run();
+  } catch (e) { /* the profile row is best effort */ }
+
+  const session = await startSession(env, { id: user.id, email: user.email || email });
+  return json({
+    session: session,
+    is_new_user: isNew,
+    user: {
+      id: user.id,
+      telegram_id: tgId,
+      username: tg.username || '',
+      first_name: tg.first_name || '',
+      photo_url: tg.photo_url || '',
+    },
+  });
+}
+
 async function authSignup(request, env) {
   const body = await request.json().catch(() => null);
   const email = body && typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
@@ -212,6 +293,7 @@ export async function handleApi(request, env) {
     const action = parts[2] || '';
     if (action === 'signup' && method === 'POST') return authSignup(request, env);
     if (action === 'login' && method === 'POST') return authLogin(request, env);
+    if (action === 'telegram' && method === 'POST') return authTelegram(request, env);
     if (action === 'session' && method === 'GET') {
       const user = await currentUser(request, env);
       return json({ session: user ? { access_token: user.token, user: { id: user.id, email: user.email } } : null });
