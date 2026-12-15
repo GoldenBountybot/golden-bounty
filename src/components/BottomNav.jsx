@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { useLanguage } from '@/lib/LanguageContext';
 
 // Bottom bar rendered from the supplied artwork (public/bottom-nav.png).
-// The five slots on the bar are transparent links laid over it.
+// Five tap zones sit over the bar, each with a label underneath the icon that
+// follows the app language.
 const NAV_ART = '/bottom-nav.png';
 
 export default function BottomNav() {
@@ -18,24 +19,25 @@ export default function BottomNav() {
   ];
 
   return (
-    <div className="fixed bottom-0 inset-x-0 z-30 pointer-events-none">
+    <div className="fixed bottom-0 inset-x-0 z-30">
       <div className="relative mx-auto max-w-md">
         <img
           src={NAV_ART}
           alt=""
           draggable={false}
           className="block w-full h-auto select-none"
-          style={{ mixBlendMode: 'screen' }}
         />
-        <div className="absolute inset-0 grid grid-cols-5 pointer-events-auto">
-          {slots.map(({ to, label }) => (
+        <div className="absolute inset-0 grid grid-cols-5">
+          {slots.map(({ to, label }, i) => (
             <Link
-              key={label}
+              key={i}
               to={to}
               aria-label={label}
               title={label}
-              className="transition-opacity active:opacity-70"
-            />
+              className="flex items-end justify-center pb-[4%] transition-opacity active:opacity-70"
+            >
+              <span className="nav-label">{label}</span>
+            </Link>
           ))}
         </div>
       </div>
