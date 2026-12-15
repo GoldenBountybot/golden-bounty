@@ -5,7 +5,14 @@ import { preloadAssets, isCached } from '@/lib/assetPreloader';
 import { GAME_ASSET_MAP } from '@/lib/gameAssets';
 import FadeImage from '@/components/FadeImage';
 
-// Minimal Play-Store style game tile — sharp golden frame, clean image.
+// Provider-lobby tile: square artwork, gold game name over the art and the
+// provider mark in the top corner — the same look as the PG / JILI lobbies.
+function providerLabel(game) {
+  if (game.provider) return game.provider;
+  const head = (game.desc || '').split('·')[0].trim();
+  return head && head.length <= 12 ? head : '';
+}
+
 function CasinoGameCard({ game }) {
   const path = game.path || `/games/${game.id}`;
 
@@ -17,39 +24,55 @@ function CasinoGameCard({ game }) {
     if (assets && !isCached(assets[0])) preloadAssets(assets);
   };
 
+  const provider = providerLabel(game);
+
   const inner = (
     <div
-      className="group relative rounded-[8px] p-[1.5px] transition-transform hover:-translate-y-0.5"
+      className="group relative w-full aspect-square overflow-hidden rounded-[8px] bg-stone-900"
       style={{
-        background: 'linear-gradient(135deg,#fff8d6 0%,#ffd76a 26%,#c8891f 50%,#fff0b8 72%,#f2b62c 100%)',
-        boxShadow: '0 0 10px rgba(255,190,60,0.6), 0 0 3px rgba(255,240,190,0.9), 0 2px 8px rgba(0,0,0,0.55)',
+        boxShadow: '0 1px 4px rgba(0,0,0,0.6)',
         // Skip painting tiles that are off-screen while scrolling.
         contentVisibility: 'auto',
-        containIntrinsicSize: '180px',
+        containIntrinsicSize: '120px',
       }}
     >
-      <div className="relative w-full overflow-hidden rounded-[6.5px] bg-stone-900">
       {game.image ? (
-        <FadeImage src={game.image} alt={game.title} className="block w-full h-auto" durationMs={350} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+        <FadeImage
+          src={game.image}
+          alt={game.title}
+          className="absolute inset-0 w-full h-full object-cover"
+          durationMs={350}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+        />
       ) : (
-        <div className={`w-full aspect-square bg-gradient-to-br ${game.accent}`} />
+        <div className={`absolute inset-0 bg-gradient-to-br ${game.accent}`} />
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
 
-      {game.tag && (
+      {/* Bottom shading keeps the gold title readable on any artwork. */}
+      <div className="absolute inset-x-0 bottom-0 h-[46%] bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
+
+      {provider && (
         <span
-          className="absolute top-1 left-1 px-1 py-px rounded-[3px] text-[6px] font-black tracking-wider"
-          style={{ background: 'linear-gradient(to bottom,#f5c542,#c8881e)', color: '#2a1a06', fontFamily: 'Georgia, serif' }}
+          className="absolute top-1 right-1 text-[7px] font-black tracking-wider text-white/85"
+          style={{ fontFamily: 'Georgia, serif', textShadow: '0 1px 2px rgba(0,0,0,0.9)' }}
         >
-          {game.tag}
+          {provider}
         </span>
       )}
 
-      <div className="absolute bottom-0 inset-x-0 p-1.5">
-        <h3 className="text-white font-black italic text-[10px] leading-tight drop-shadow truncate" style={{ fontFamily: 'Georgia, serif' }}>
+      <div className="absolute bottom-0 inset-x-0 px-1 pb-[3px]">
+        <h3
+          className="text-center font-black leading-[1.1] text-[11px] truncate"
+          style={{
+            fontFamily: 'Georgia, serif',
+            color: '#ffd76a',
+            textShadow: '0 0 3px rgba(0,0,0,0.95), 0 1px 2px rgba(0,0,0,0.95), 0 0 9px rgba(255,175,50,0.55)',
+          }}
+        >
           {game.title}
         </h3>
-        <p className="text-[7px] text-amber-100/75 mt-0.5 truncate">{game.desc}</p>
       </div>
 
       {game.coming ? (
@@ -64,7 +87,6 @@ function CasinoGameCard({ game }) {
           </span>
         </div>
       )}
-      </div>
     </div>
   );
 
