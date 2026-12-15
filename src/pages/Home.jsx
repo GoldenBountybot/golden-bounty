@@ -286,7 +286,7 @@ export default function Home() {
 
             {/* Game grid */}
             <main id="games" className="scroll-mt-20 py-4">
-              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-5 xl:grid-cols-7 gap-3">
+              <div className="grid grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-x-0 gap-y-2">
                 {filtered.slice(0, visible).map(g => (
                   <CasinoGameCard key={g.id} game={{ ...g, title: t(g.titleKey) }} />
                 ))}
