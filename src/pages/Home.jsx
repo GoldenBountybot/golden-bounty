@@ -213,13 +213,13 @@ export default function Home() {
             </div>
             <div className="flex-1 min-w-0 self-start">
               <FadeImage
-                src="https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/d66ff513419c569595a646b49b9d8bb4_gamora-logo.webp"
+                src="https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/fd5d4661403b1c4dc1ea42d57d97a0ae_gamora-logo.webp"
                 alt="Gamora"
-                className="-mt-6 translate-x-2 w-full"
+                className="-mt-3 translate-x-2 w-full"
                 durationMs={400}
-                style={{ height: '104px', objectFit: 'contain' }}
+                style={{ height: '72px', objectFit: 'contain' }}
               />
-              <p className="text-[11px] text-amber-100/55 tracking-wide -mt-4 text-center">{t('Play to Win ➤ Stack & Earn')}</p>
+              <p className="text-[11px] text-amber-100/55 tracking-wide -mt-1 text-center">{t('Play to Win ➤ Stack & Earn')}</p>
             </div>
           </div>
 
