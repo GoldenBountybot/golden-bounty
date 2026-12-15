@@ -10,7 +10,7 @@ import NotificationBell from '@/components/NotificationBell';
 import HomeSidebar from '@/components/HomeSidebar';
 import TelegramBotCta from '@/components/TelegramBotCta';
 import FadeImage from '@/components/FadeImage';
-import { Wallet, FlaskConical, Gift } from 'lucide-react';
+import { Wallet, FlaskConical } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { useCasinoBalance } from '@/lib/useCasinoBalance';
 import { useLanguage } from '@/lib/LanguageContext';
@@ -152,7 +152,7 @@ export default function Home() {
 
   return (
     <div className="relative min-h-screen pb-24 lg:pl-20 bg-[#0b0b0d]">
-      <div className="pointer-events-none fixed inset-0 z-0" style={{ background: 'radial-gradient(120% 60% at 50% -10%, rgba(212,175,55,0.10), transparent 60%), radial-gradient(80% 50% at 100% 110%, rgba(212,175,55,0.05), transparent 60%), url(https://cdn.jsdelivr.net/gh/GoldenBountybot/golden-bounty-assets@main/b44/42da6c35a_file_00000000a918820b81da42fc2ddfcfda.png) center/cover no-repeat' }} />
+      <div className="pointer-events-none fixed inset-0 z-0" style={{ background: 'url(https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/179c569bf7b1b446c60093c769a77a18_bg-purple.png) center/cover no-repeat' }} />
       {/* Header */}
       <header
         className="sticky top-0 z-20 backdrop-blur-md"
@@ -195,21 +195,6 @@ export default function Home() {
                 </span>
                 <span className="text-[9px] font-bold tracking-[0.12em] uppercase" style={{ fontFamily: "'Inter', system-ui, sans-serif", color: demoMode ? '#6ee7b7' : '#e8c878' }}>Demo</span>
               </button>
-              <Link
-                to="/airdrop"
-                title="Airdrop"
-                className="absolute top-[2px] left-1/2 translate-x-[calc(-50%+26px)] flex items-center gap-1.5 pl-2 pr-2.5 py-1 rounded-full transition-all active:scale-95 z-30"
-                style={{
-                  border: '1px solid rgba(214,178,98,0.5)',
-                  background: 'linear-gradient(135deg, rgba(28,25,23,0.92), rgba(10,9,8,0.95))',
-                  boxShadow: '0 2px 10px rgba(0,0,0,0.6), 0 0 8px rgba(214,178,98,0.18), inset 0 1px 0 rgba(255,255,255,0.08)',
-                }}
-              >
-                <span className="relative flex items-center justify-center w-3.5 h-3.5">
-                  <Gift className="w-3.5 h-3.5 text-amber-400" style={{ filter: 'drop-shadow(0 0 3px rgba(214,178,98,0.5))' }} />
-                </span>
-                <span className="text-[9px] font-bold tracking-[0.12em] uppercase" style={{ fontFamily: "'Inter', system-ui, sans-serif", color: '#e8c878' }}>Airdrop</span>
-              </Link>
             </div>
             <div className="flex-1 min-w-0 self-start">
               <FadeImage
