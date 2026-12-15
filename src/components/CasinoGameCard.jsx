@@ -50,9 +50,6 @@ function CasinoGameCard({ game }) {
         <div className={`absolute inset-0 bg-gradient-to-br ${game.accent}`} />
       )}
 
-      {/* Bottom shading keeps the gold title readable on any artwork. */}
-      <div className="absolute inset-x-0 bottom-0 h-[46%] bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
-
       {provider && (
         <span
           className="absolute top-1 right-1 text-[7px] font-black tracking-wider text-white/85"
@@ -61,19 +58,6 @@ function CasinoGameCard({ game }) {
           {provider}
         </span>
       )}
-
-      <div className="absolute bottom-0 inset-x-0 px-1 pb-[3px]">
-        <h3
-          className="text-center font-black leading-[1.1] text-[11px] truncate"
-          style={{
-            fontFamily: 'Georgia, serif',
-            color: '#ffd76a',
-            textShadow: '0 0 3px rgba(0,0,0,0.95), 0 1px 2px rgba(0,0,0,0.95), 0 0 9px rgba(255,175,50,0.55)',
-          }}
-        >
-          {game.title}
-        </h3>
-      </div>
 
       {game.coming ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-0.5 bg-black/55">
