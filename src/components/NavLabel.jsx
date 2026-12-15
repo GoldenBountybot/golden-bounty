@@ -3,8 +3,8 @@ import React, { useEffect, useRef } from 'react';
 // One bottom-bar label. It measures itself against the tap zone and shrinks
 // until the text is narrower than the cell, so a short label stays large and a
 // long one still fits, whatever the language or the screen width.
-const MAX_SIZE = 11.5;
-const MIN_SIZE = 4.5;
+const MAX_SIZE = 10;
+const MIN_SIZE = 4;
 
 export default function NavLabel({ text }) {
   const boxRef = useRef(null);
@@ -15,7 +15,7 @@ export default function NavLabel({ text }) {
       const box = boxRef.current;
       const el = textRef.current;
       if (!box || !el) return;
-      const avail = box.clientWidth;
+      const avail = box.clientWidth - 2;
       if (!avail) return;
 
       el.style.transform = 'none';
