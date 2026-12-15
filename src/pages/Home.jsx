@@ -160,51 +160,15 @@ export default function Home() {
       >
         <div className="max-w-none mx-auto pl-4 pr-0 lg:px-6 pb-0 flex items-center justify-between" style={{ paddingTop: topInset }}>
           <div className="flex items-center gap-3 flex-1 min-w-0">
-            <div className="relative z-30 shrink-0 self-end translate-y-[13px] w-12 h-12">
-              <button
-                onClick={() => {
-                  const next = !demoMode;
-                  setDemoMode(next);
-                  toast({
-                    title: next ? t('Demo Mode ON · $1000 practice balance') : t('Demo Mode OFF · real balance restored'),
-                    style: {
-                      background: '#000000',
-                      border: '1px solid rgba(214,178,98,0.7)',
-                      color: '#f5c542',
-                      fontFamily: 'Rye, Georgia, serif',
-                      fontWeight: 700,
-                      boxShadow: '0 4px 18px rgba(0,0,0,0.8), 0 0 12px rgba(214,178,98,0.3)',
-                      textShadow: '0 1px 2px rgba(0,0,0,0.9)',
-                    },
-                  });
-                }}
-                title={demoMode ? 'Demo mode is ON' : 'Enable demo mode'}
-                className="absolute -top-[37px] left-1/2 translate-x-[calc(-50%+52px)] flex items-center gap-1.5 pl-2 pr-2.5 py-1 rounded-full transition-all active:scale-95 z-30"
-                style={{
-                  border: demoMode ? '1px solid rgba(74,222,128,0.6)' : '1px solid rgba(214,178,98,0.5)',
-                  background: demoMode
-                    ? 'linear-gradient(135deg, rgba(6,78,59,0.92), rgba(2,44,31,0.95))'
-                    : 'linear-gradient(135deg, rgba(28,25,23,0.92), rgba(10,9,8,0.95))',
-                  boxShadow: demoMode
-                    ? '0 2px 10px rgba(0,0,0,0.6), 0 0 10px rgba(52,211,153,0.22), inset 0 1px 0 rgba(255,255,255,0.10)'
-                    : '0 2px 10px rgba(0,0,0,0.6), 0 0 8px rgba(214,178,98,0.18), inset 0 1px 0 rgba(255,255,255,0.08)',
-                }}
-              >
-                <span className="relative flex items-center justify-center w-3.5 h-3.5">
-                  <FlaskConical className={`w-3.5 h-3.5 ${demoMode ? 'text-emerald-300' : 'text-amber-400'}`} style={{ filter: demoMode ? 'drop-shadow(0 0 3px rgba(52,211,153,0.6))' : 'drop-shadow(0 0 3px rgba(214,178,98,0.5))' }} />
-                </span>
-                <span className="text-[9px] font-bold tracking-[0.12em] uppercase" style={{ fontFamily: "'Inter', system-ui, sans-serif", color: demoMode ? '#6ee7b7' : '#e8c878' }}>Demo</span>
-              </button>
-            </div>
+            <div className="shrink-0 w-12 h-12" />
             <div className="flex-1 min-w-0 self-start">
               <FadeImage
                 src="https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/c292efdf6e092f5d127958ca64bcff95_gamora-logo.webp"
                 alt="Gamora"
                 className="-mt-3 translate-x-2 w-full"
                 durationMs={400}
-                style={{ height: '72px', objectFit: 'contain' }}
+                style={{ height: '56px', objectFit: 'contain' }}
               />
-              <p className="text-[11px] text-amber-100/55 tracking-wide -mt-1 text-center">{t('Play to Win ➤ Stack & Earn')}</p>
             </div>
           </div>
 
