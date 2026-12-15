@@ -26,16 +26,27 @@ function CasinoGameCard({ game }) {
 
   const provider = providerLabel(game);
 
+  // PG's lobby artwork sits inside a white frame, so those tiles keep the white
+  // inner line while every tile gets the same bright gold outer frame.
+  const isPG = (game.provider || '').toUpperCase().includes('PG');
+
   const inner = (
     <div
-      className="group relative w-full aspect-square overflow-hidden rounded-[8px] bg-stone-900"
+      className="group relative w-full aspect-square rounded-[10px] p-[2px]"
       style={{
-        boxShadow: '0 1px 4px rgba(0,0,0,0.6)',
+        background:
+          'linear-gradient(135deg,#fff6c2 0%,#f7cf5a 22%,#b8860b 48%,#ffeaa0 72%,#e6b53c 100%)',
+        boxShadow: '0 0 7px rgba(247,207,90,0.6), 0 1px 4px rgba(0,0,0,0.6)',
         // Skip painting tiles that are off-screen while scrolling.
         contentVisibility: 'auto',
         containIntrinsicSize: '120px',
       }}
     >
+      <div
+        className={`relative w-full h-full overflow-hidden rounded-[8px] bg-stone-900${
+          isPG ? ' ring-2 ring-inset ring-white' : ''
+        }`}
+      >
       {game.image ? (
         <FadeImage
           src={game.image}
@@ -71,6 +82,7 @@ function CasinoGameCard({ game }) {
           </span>
         </div>
       )}
+      </div>
     </div>
   );
 
