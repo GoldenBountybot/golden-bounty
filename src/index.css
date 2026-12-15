@@ -85,19 +85,28 @@
 
 
 
-  /* Bottom bar labels: gold Western serif, sitting in the empty band under each icon */
-  .nav-label {
+  /* Bottom bar labels: gold Western serif, one per tap zone, in the empty band
+     under each icon. The box spans the cell and NavLabel scales the text, so any
+     label fits any cell width. */
+  .nav-label-box {
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 58.5%;
+    left: 4%;
+    right: 4%;
+    top: 61%;
     transform: translateY(-50%);
-    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .nav-label {
+    display: inline-block;
     font-family: 'Cinzel', 'Georgia', serif;
     font-weight: 900;
-    font-size: clamp(8px, 2.45vw, 11px);
+    font-size: 11px;
     line-height: 1;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em;
     text-transform: uppercase;
     white-space: nowrap;
     background-image: linear-gradient(180deg, #fff6cf 0%, #f4c95a 48%, #b07d17 100%);
@@ -105,7 +114,8 @@
     background-clip: text;
     -webkit-text-fill-color: transparent;
     color: #f4c95a;
-    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 4px rgba(255, 178, 40, 0.5));
+    -webkit-text-stroke: 0.4px #e8bb4e;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 4px rgba(255, 178, 40, 0.45));
   }
 
 @layer base {
