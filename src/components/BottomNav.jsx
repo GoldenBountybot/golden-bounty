@@ -15,7 +15,7 @@ export default function BottomNav() {
   const slots = [
     { to: '/dashboard', label: t('Dashboard') },
     { to: '/dashboard?tab=stack', label: t('Stack') },
-    { to: '/', label: t('Play Games') },
+    { to: '/', label: null, aria: t('Play Games') },
     { to: '/dashboard?tab=vip', label: t('VIP') },
     { to: '/profile', label: t('Profile') },
   ];
@@ -30,15 +30,15 @@ export default function BottomNav() {
           className="block w-full h-auto select-none"
         />
         <div className="absolute inset-0 grid grid-cols-5">
-          {slots.map(({ to, label }, i) => (
+          {slots.map(({ to, label, aria }, i) => (
             <Link
               key={i}
               to={to}
-              aria-label={label}
-              title={label}
+              aria-label={label || aria}
+              title={label || aria || ''}
               className="relative transition-opacity active:opacity-70"
             >
-              <NavLabel text={label} />
+              {label ? <NavLabel text={label} /> : null}
             </Link>
           ))}
         </div>
