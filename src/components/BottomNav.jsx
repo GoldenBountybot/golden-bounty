@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom';
 import { useLanguage } from '@/lib/LanguageContext';
 
 // Bottom bar rendered from the supplied artwork (public/bottom-nav.png).
-// Five tap zones sit over the bar, each with a label underneath the icon that
-// follows the app language.
+// Five tap zones sit over the bar; each one carries a gold Western label that
+// is drawn in the empty strip inside the bar, just under its icon, and follows
+// the app language.
 const NAV_ART = '/bottom-nav.png';
 
 export default function BottomNav() {
@@ -34,7 +35,7 @@ export default function BottomNav() {
               to={to}
               aria-label={label}
               title={label}
-              className="flex items-end justify-center pb-[4%] transition-opacity active:opacity-70"
+              className="relative transition-opacity active:opacity-70"
             >
               <span className="nav-label">{label}</span>
             </Link>
