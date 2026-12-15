@@ -213,7 +213,7 @@ export default function Home() {
             </div>
             <div className="flex-1 min-w-0 self-start">
               <FadeImage
-                src="/gamora-logo.png"
+                src="https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/fd5d4661403b1c4dc1ea42d57d97a0ae_gamora-logo.webp"
                 alt="Gamora"
                 className="-mt-6 translate-x-2 w-full"
                 durationMs={400}
