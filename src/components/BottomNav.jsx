@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/lib/LanguageContext';
+import NavLabel from '@/components/NavLabel';
 
 // Bottom bar rendered from the supplied artwork (public/bottom-nav.png).
 // Five tap zones sit over the bar; each one carries a gold Western label that
@@ -37,7 +38,7 @@ export default function BottomNav() {
               title={label}
               className="relative transition-opacity active:opacity-70"
             >
-              <span className="nav-label">{label}</span>
+              <NavLabel text={label} />
             </Link>
           ))}
         </div>
