@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import CasinoGameCard from '@/components/CasinoGameCard';
-import WesternGameBanners from '@/components/WesternGameBanners';
+import PremiumBackdrop from '@/components/home/PremiumBackdrop';
+import HomeHeader from '@/components/home/HomeHeader';
+import StackVaultBanner from '@/components/home/StackVaultBanner';
 import LiveTicker from '@/components/LiveTicker';
 import BottomNav from '@/components/BottomNav';
 import DesktopSidebar from '@/components/DesktopSidebar';
 import SiteFooter from '@/components/SiteFooter';
-import NotificationBell from '@/components/NotificationBell';
 import HomeSidebar from '@/components/HomeSidebar';
 import TelegramBotCta from '@/components/TelegramBotCta';
 import FadeImage from '@/components/FadeImage';
-import { Wallet, FlaskConical, Gift } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { useCasinoBalance } from '@/lib/useCasinoBalance';
 import { useLanguage } from '@/lib/LanguageContext';
@@ -151,112 +151,28 @@ export default function Home() {
   const topInset = isInsideTelegram() ? 'calc(env(safe-area-inset-top, 0px) + 42px)' : '0.5rem';
 
   return (
-    <div className="relative min-h-screen pb-24 lg:pl-20 bg-[#0b0b0d]">
-      <div className="pointer-events-none fixed inset-0 z-0" style={{ background: 'radial-gradient(120% 60% at 50% -10%, rgba(212,175,55,0.10), transparent 60%), radial-gradient(80% 50% at 100% 110%, rgba(212,175,55,0.05), transparent 60%), url(https://cdn.jsdelivr.net/gh/GoldenBountybot/golden-bounty-assets@main/b44/42da6c35a_file_00000000a918820b81da42fc2ddfcfda.png) center/cover no-repeat' }} />
+    <div className="relative min-h-screen pb-28 lg:pl-20 bg-[#0b0213]">
+      <PremiumBackdrop />
       {/* Header */}
-      <header
-        className="sticky top-0 z-20 backdrop-blur-md"
-        style={{ background: 'rgba(10,9,8,0.35)', borderBottom: '1px solid rgba(214,178,98,0.06)' }}
-      >
-        <div className="max-w-none mx-auto pl-4 pr-0 lg:px-6 pb-0 flex items-center justify-between" style={{ paddingTop: topInset }}>
-          <div className="flex items-center gap-3 flex-1 min-w-0">
-            <div className="relative z-30 shrink-0 self-end translate-y-[13px] w-12 h-12">
-              <button
-                onClick={() => {
-                  const next = !demoMode;
-                  setDemoMode(next);
-                  toast({
-                    title: next ? t('Demo Mode ON · $1000 practice balance') : t('Demo Mode OFF · real balance restored'),
-                    style: {
-                      background: '#000000',
-                      border: '1px solid rgba(214,178,98,0.7)',
-                      color: '#f5c542',
-                      fontFamily: 'Rye, Georgia, serif',
-                      fontWeight: 700,
-                      boxShadow: '0 4px 18px rgba(0,0,0,0.8), 0 0 12px rgba(214,178,98,0.3)',
-                      textShadow: '0 1px 2px rgba(0,0,0,0.9)',
-                    },
-                  });
-                }}
-                title={demoMode ? 'Demo mode is ON' : 'Enable demo mode'}
-                className="absolute -top-[37px] left-1/2 translate-x-[calc(-50%+52px)] flex items-center gap-1.5 pl-2 pr-2.5 py-1 rounded-full transition-all active:scale-95 z-30"
-                style={{
-                  border: demoMode ? '1px solid rgba(74,222,128,0.6)' : '1px solid rgba(214,178,98,0.5)',
-                  background: demoMode
-                    ? 'linear-gradient(135deg, rgba(6,78,59,0.92), rgba(2,44,31,0.95))'
-                    : 'linear-gradient(135deg, rgba(28,25,23,0.92), rgba(10,9,8,0.95))',
-                  boxShadow: demoMode
-                    ? '0 2px 10px rgba(0,0,0,0.6), 0 0 10px rgba(52,211,153,0.22), inset 0 1px 0 rgba(255,255,255,0.10)'
-                    : '0 2px 10px rgba(0,0,0,0.6), 0 0 8px rgba(214,178,98,0.18), inset 0 1px 0 rgba(255,255,255,0.08)',
-                }}
-              >
-                <span className="relative flex items-center justify-center w-3.5 h-3.5">
-                  <FlaskConical className={`w-3.5 h-3.5 ${demoMode ? 'text-emerald-300' : 'text-amber-400'}`} style={{ filter: demoMode ? 'drop-shadow(0 0 3px rgba(52,211,153,0.6))' : 'drop-shadow(0 0 3px rgba(214,178,98,0.5))' }} />
-                </span>
-                <span className="text-[9px] font-bold tracking-[0.12em] uppercase" style={{ fontFamily: "'Inter', system-ui, sans-serif", color: demoMode ? '#6ee7b7' : '#e8c878' }}>Demo</span>
-              </button>
-              <Link
-                to="/airdrop"
-                title="Airdrop"
-                className="absolute top-[2px] left-1/2 translate-x-[calc(-50%+26px)] flex items-center gap-1.5 pl-2 pr-2.5 py-1 rounded-full transition-all active:scale-95 z-30"
-                style={{
-                  border: '1px solid rgba(214,178,98,0.5)',
-                  background: 'linear-gradient(135deg, rgba(28,25,23,0.92), rgba(10,9,8,0.95))',
-                  boxShadow: '0 2px 10px rgba(0,0,0,0.6), 0 0 8px rgba(214,178,98,0.18), inset 0 1px 0 rgba(255,255,255,0.08)',
-                }}
-              >
-                <span className="relative flex items-center justify-center w-3.5 h-3.5">
-                  <Gift className="w-3.5 h-3.5 text-amber-400" style={{ filter: 'drop-shadow(0 0 3px rgba(214,178,98,0.5))' }} />
-                </span>
-                <span className="text-[9px] font-bold tracking-[0.12em] uppercase" style={{ fontFamily: "'Inter', system-ui, sans-serif", color: '#e8c878' }}>Airdrop</span>
-              </Link>
-            </div>
-            <div className="flex-1 min-w-0 self-start">
-              <FadeImage
-                src="/gamora-logo.png"
-                alt="Gamora"
-                className="-mt-6 translate-x-2 w-full"
-                durationMs={400}
-                style={{ height: '104px', objectFit: 'contain' }}
-              />
-              <p className="text-[11px] text-amber-100/55 tracking-wide -mt-4 text-center">{t('Play to Win ➤ Stack & Earn')}</p>
-            </div>
-          </div>
-
-          <div className="flex flex-col items-end gap-1.5 self-end mr-2 -translate-y-2">
-            <span className="block -translate-x-[78px]"><NotificationBell /></span>
-            <Link
-              to="/dashboard"
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full transition-all active:scale-95 -translate-x-[26px]"
-              style={{
-                border: demoMode ? '1px solid rgba(74,222,128,0.6)' : '1px solid rgba(214,178,98,0.5)',
-                background: demoMode
-                  ? 'linear-gradient(135deg, rgba(6,78,59,0.92), rgba(2,44,31,0.95))'
-                  : 'linear-gradient(135deg, rgba(28,25,23,0.92), rgba(10,9,8,0.95))',
-                boxShadow: demoMode
-                  ? '0 2px 10px rgba(0,0,0,0.6), 0 0 10px rgba(52,211,153,0.22), inset 0 1px 0 rgba(255,255,255,0.10)'
-                  : '0 2px 10px rgba(0,0,0,0.6), 0 0 8px rgba(214,178,98,0.18), inset 0 1px 0 rgba(255,255,255,0.08)',
-              }}
-            >
-              <Wallet className={`w-4 h-4 ${demoMode ? 'text-emerald-300' : 'text-amber-400'}`} style={{ filter: demoMode ? 'drop-shadow(0 0 3px rgba(52,211,153,0.6))' : 'drop-shadow(0 0 3px rgba(214,178,98,0.5))' }} />
-              <span className="text-xs font-bold tabular-nums" style={{ fontFamily: "'Inter', system-ui, sans-serif", color: demoMode ? '#6ee7b7' : '#e8c878' }}>
-                ${balance.toFixed(2)}
-              </span>
-            </Link>
-          </div>
-        </div>
-      </header>
+      <HomeHeader
+        t={t}
+        balance={balance}
+        demoMode={demoMode}
+        setDemoMode={setDemoMode}
+        toast={toast}
+        topInset={topInset}
+      />
 
       {/* Premium Western game banners */}
-      <div className="relative z-10 max-w-none mx-auto px-4 lg:px-6 mt-0">
-        <WesternGameBanners />
+      <div className="relative z-10">
+        <StackVaultBanner />
       </div>
 
       {/* Live activity ticker */}
       <div className="relative z-10"><LiveTicker /></div>
 
       {/* Two-column layout on desktop: sidebar + main */}
-      <div className="relative z-10 max-w-none mx-auto px-4 lg:px-6 mt-6">
+      <div className="relative z-10 max-w-none mx-auto px-4 lg:px-6 mt-4">
         <div className="lg:grid lg:grid-cols-[240px_1fr] lg:gap-6">
           {/* Desktop sidebar */}
           <HomeSidebar cat={cat} setCat={pickCat} categories={CATEGORY_KEYS} />
@@ -264,19 +180,25 @@ export default function Home() {
           {/* Main column */}
           <div>
             {/* Category tabs */}
-            <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide lg:overflow-visible">
+            <div className="flex gap-1.5 overflow-x-auto pb-2 scrollbar-hide lg:overflow-visible">
               {CATEGORY_KEYS.map(c => (
                 <button
                   key={c}
                   onClick={() => pickCat(c)}
-                  className="px-4 py-2 rounded-[7px] text-sm font-bold italic whitespace-nowrap transition-colors lg:flex-1"
+                  className="px-3.5 py-1.5 rounded-[10px] text-[11px] font-extrabold whitespace-nowrap transition-all active:scale-95 lg:flex-1"
                   style={{
-                    fontFamily: 'Georgia, serif',
-                    border: cat === c
-                      ? '1px solid rgba(214,178,98,0.85)'
-                      : '1px solid rgba(214,178,98,0.3)',
-                    background: cat === c ? 'linear-gradient(to bottom,#f5c542,#c8881e)' : 'rgba(20,17,13,0.6)',
-                    color: cat === c ? '#2a1a06' : '#e8c878',
+                    fontFamily: "'Cinzel', Georgia, serif",
+                    letterSpacing: '0.06em',
+                    textTransform: 'uppercase',
+                    border: cat === c ? '1px solid rgba(255,232,160,0.95)' : '1px solid rgba(247,201,74,0.45)',
+                    background: cat === c
+                      ? 'linear-gradient(180deg,#ffe9a8 0%,#f5c33c 46%,#c8881e 100%)'
+                      : 'linear-gradient(180deg, rgba(46,9,72,0.9), rgba(16,3,28,0.9))',
+                    color: cat === c ? '#2a1400' : '#f0cf85',
+                    boxShadow: cat === c
+                      ? 'inset 0 1px 0 rgba(255,250,220,0.7), 0 0 16px rgba(255,170,40,0.5)'
+                      : 'inset 0 1px 0 rgba(255,225,150,0.12)',
+                    textShadow: cat === c ? '0 1px 0 rgba(255,245,205,0.6)' : '0 1px 3px rgba(0,0,0,0.7)',
                   }}
                 >
                   {t(c)}
@@ -286,7 +208,7 @@ export default function Home() {
 
             {/* Game grid */}
             <main id="games" className="scroll-mt-20 py-4">
-              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-5 xl:grid-cols-7 gap-3">
+              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-5 xl:grid-cols-7 gap-2.5">
                 {filtered.slice(0, visible).map(g => (
                   <CasinoGameCard key={g.id} game={{ ...g, title: t(g.titleKey) }} />
                 ))}
