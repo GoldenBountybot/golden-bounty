@@ -50,7 +50,7 @@ function CasinoGameCard({ game }) {
         <FadeImage
           src={game.image}
           alt={game.title}
-          className={`absolute inset-0 w-full h-full object-cover origin-center${isPG ? ' scale-[1.08]' : ''}`}
+          className={`absolute inset-0 w-full h-full object-cover origin-center${isPG ? ' scale-[1.16]' : ''}`}
           durationMs={350}
           loading="lazy"
           decoding="async"
