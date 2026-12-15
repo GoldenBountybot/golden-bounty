@@ -19,17 +19,18 @@ function CasinoGameCard({ game }) {
 
   const inner = (
     <div
-      className="group relative aspect-[3/4] overflow-hidden rounded-[7px] bg-stone-900 transition-transform hover:-translate-y-0.5"
+      className="group relative aspect-[3/4] rounded-[8px] p-[1.5px] transition-transform hover:-translate-y-0.5"
       style={{
-        border: '1px solid rgba(214,178,98,0.42)',
-        boxShadow: '0 2px 8px rgba(0,0,0,0.5)',
+        background: 'linear-gradient(135deg,#fff8d6 0%,#ffd76a 26%,#c8891f 50%,#fff0b8 72%,#f2b62c 100%)',
+        boxShadow: '0 0 10px rgba(255,190,60,0.6), 0 0 3px rgba(255,240,190,0.9), 0 2px 8px rgba(0,0,0,0.55)',
         // Skip painting tiles that are off-screen while scrolling.
         contentVisibility: 'auto',
         containIntrinsicSize: '180px',
       }}
     >
+      <div className="relative w-full h-full overflow-hidden rounded-[6.5px] bg-stone-900">
       {game.image ? (
-        <FadeImage src={game.image} alt={game.title} className="absolute inset-0 w-full h-full object-cover" durationMs={350} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+        <FadeImage src={game.image} alt={game.title} className="absolute inset-0 w-full h-full object-contain" durationMs={350} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
       ) : (
         <div className={`absolute inset-0 bg-gradient-to-br ${game.accent}`} />
       )}
@@ -44,11 +45,11 @@ function CasinoGameCard({ game }) {
         </span>
       )}
 
-      <div className="absolute bottom-0 inset-x-0 p-2">
-        <h3 className="text-white font-black italic text-xs leading-tight drop-shadow" style={{ fontFamily: 'Georgia, serif' }}>
+      <div className="absolute bottom-0 inset-x-0 p-1.5">
+        <h3 className="text-white font-black italic text-[10px] leading-tight drop-shadow truncate" style={{ fontFamily: 'Georgia, serif' }}>
           {game.title}
         </h3>
-        <p className="text-[9px] text-amber-100/75 mt-0.5">{game.desc}</p>
+        <p className="text-[7px] text-amber-100/75 mt-0.5 truncate">{game.desc}</p>
       </div>
 
       {game.coming ? (
@@ -63,6 +64,7 @@ function CasinoGameCard({ game }) {
           </span>
         </div>
       )}
+      </div>
     </div>
   );
 
