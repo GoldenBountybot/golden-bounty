@@ -213,8 +213,8 @@ export default function Home() {
             </div>
             <div className="flex-1 min-w-0 self-start">
               <FadeImage
-                src="https://cdn.jsdelivr.net/gh/GoldenBountybot/golden-bounty-assets@main/b44/c39869f00_file_000000003b6c821193c37e7c968d77f2.png"
-                alt="Golden Bounty"
+                src="/gamora-logo.png"
+                alt="Gamora"
                 className="-mt-6 translate-x-2 w-full"
                 durationMs={400}
                 style={{ height: '104px', objectFit: 'contain' }}
