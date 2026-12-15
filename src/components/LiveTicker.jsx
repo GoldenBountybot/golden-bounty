@@ -128,10 +128,11 @@ function LiveTicker() {
     <div className="max-w-none mx-auto px-4 mt-3">
       <div
         className="relative rounded-full overflow-hidden flex items-center"
-        style={{ background: '#0a0a0c', border: `1px solid rgba(245,210,120,0.45)`, boxShadow: '0 3px 12px rgba(0,0,0,0.5), inset 0 1px 0 rgba(245,210,120,0.12)' }}
+        style={{ background: 'linear-gradient(90deg, rgba(10,2,18,0.97) 0%, rgba(52,8,80,0.95) 50%, rgba(10,2,18,0.97) 100%)', border: `1px solid rgba(247,201,74,0.55)`, boxShadow: '0 0 16px rgba(255,170,40,0.22), 0 3px 12px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,225,150,0.16)' }}
       >
-        <span className="flex items-center justify-center w-9 h-9 shrink-0 ml-1" style={{ color: GOLD }}>
+        <span className="flex items-center gap-1.5 justify-center shrink-0 pl-3 pr-2" style={{ color: GOLD }}>
           <Volume2 className="w-4 h-4" />
+          <span className="w-1.5 h-1.5 rounded-full" style={{ background: '#22e06b', boxShadow: '0 0 6px rgba(34,224,107,0.9)' }} />
         </span>
         <div className="relative flex-1 overflow-hidden">
           <div className="flex w-max" onAnimationIteration={onIteration} style={{ animation: 'liveMarquee 25s linear infinite', willChange: 'transform', backfaceVisibility: 'hidden' }}>
