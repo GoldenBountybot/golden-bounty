@@ -85,7 +85,7 @@
 
 
 
-  /* Bottom bar labels: gold Western serif, one per tap zone, in the empty band
+  /* Bottom bar labels: gold Western serif (rebuilt), one per tap zone, in the empty band
      under each icon. The box spans the cell and NavLabel scales the text, so any
      label fits any cell width. */
   .nav-label-box {
