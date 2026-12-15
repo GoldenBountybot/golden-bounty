@@ -1,11 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/lib/LanguageContext';
-import FadeImage from '@/components/FadeImage';
 
-// Bottom bar rendered from the supplied artwork. The five slots on the bar are
-// transparent links laid over it, so the picture stays exactly as designed.
-const NAV_ART = 'https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/2e4dd5bc97ca282647bb2dd9e9e0c0b0_bottom-nav.png';
+// Bottom bar rendered from the supplied artwork (public/bottom-nav.png).
+// The five slots on the bar are transparent links laid over it.
+const NAV_ART = '/bottom-nav.png';
 
 export default function BottomNav() {
   const { t } = useLanguage();
@@ -21,11 +20,10 @@ export default function BottomNav() {
   return (
     <div className="fixed bottom-0 inset-x-0 z-30 pointer-events-none">
       <div className="relative mx-auto max-w-md">
-        <FadeImage
+        <img
           src={NAV_ART}
           alt=""
           draggable={false}
-          durationMs={250}
           className="block w-full h-auto select-none"
           style={{ mixBlendMode: 'screen' }}
         />
