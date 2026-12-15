@@ -37,17 +37,16 @@ function CasinoGameCard({ game }) {
         background:
           'linear-gradient(135deg,#fff6c2 0%,#f7cf5a 22%,#b8860b 48%,#ffeaa0 72%,#e6b53c 100%)',
         boxShadow: '0 0 7px rgba(247,207,90,0.6), 0 1px 4px rgba(0,0,0,0.6)',
-        // Skip painting tiles that are off-screen while scrolling.
-        contentVisibility: 'auto',
-        containIntrinsicSize: '120px',
       }}
     >
+      {/* The art box is absolutely pinned to the square frame, so every tile in
+          the lobby is exactly the same size no matter what the image is. */}
       <div
-        className={`relative w-full h-full overflow-hidden rounded-[8px] bg-stone-900${
+        className={`absolute inset-0 overflow-hidden rounded-[8px] bg-stone-900${
           isPG ? ' ring-2 ring-inset ring-white' : ''
         }`}
       >
-      {game.image ? (
+        {game.image ? (
         <FadeImage
           src={game.image}
           alt={game.title}
