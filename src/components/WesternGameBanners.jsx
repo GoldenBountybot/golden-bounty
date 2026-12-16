@@ -6,36 +6,26 @@ import FadeImage from '@/components/FadeImage';
 // Premium iconic Western game banners — gilt gold frames, Rye typography,
 // auto-rotating carousel featuring the flagship games with their logos.
 const BANNERS = [
-  // Wild Bounty Showdown banner temporarily hidden — restore this entry to show it again.
   {
-    title: 'Crown Coins',
-    subtitle: 'Royal Treasury · 5 Lines',
-    image: 'https://cdn.jsdelivr.net/gh/GoldenBountybot/golden-bounty-assets@main/b44/e8873dacc_generated_image.png',
-    link: '/games/crown-coins',
-    accent: '#e7b94a',
+    title: 'First Deposit 100% Bonus',
+    image: 'https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/50e79770f1e0aca9549168ee0d1834ec_gamora-banner-1.png',
+    link: '/bonus',
+    accent: '#f0b438',
+    bare: true,
   },
   {
-    title: 'Aviator',
-    subtitle: 'Cash Out in Time',
-    image: 'https://cdn.jsdelivr.net/gh/GoldenBountybot/golden-bounty-assets@main/b44/704331505_generated_image.png',
-    link: '/games/rocket-crash',
-    accent: '#d98a3a',
-  },
-  {
-    title: 'Golden Stack Vault',
-    subtitle: 'Daily Gold Profits',
-    desc: 'Stake any amount from $50 up and watch your balance compound. The longer it stays locked, the more daily gold you harvest — guaranteed returns, zero risk, paid straight to your wallet.',
-    image: 'https://cdn.jsdelivr.net/gh/GoldenBountybot/golden-bounty-assets@main/b44/c6e6b2403_generated_image.png',
+    title: 'Earn 2.22% Daily Profit',
+    image: 'https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/119b5e66471c35178059bfca7e95f439_gamora-banner-2.png',
     link: '/dashboard?tab=stack',
     accent: '#f0b438',
-    stack: true,
+    bare: true,
   },
   {
-    title: 'Plinko Drop',
-    subtitle: 'Drop & Win',
-    image: 'https://cdn.jsdelivr.net/gh/GoldenBountybot/golden-bounty-assets@main/b44/e448825ee_generated_image.png',
-    link: '/games/plinko',
-    accent: '#e6a23c',
+    title: 'Invite Friend · 10% Bonus',
+    image: 'https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/0d46821a08a8b6965d5d1f951f40f0a4_gamora-banner-3.png',
+    link: '/referrals',
+    accent: '#f0b438',
+    bare: true,
   },
 ];
 
@@ -136,6 +126,7 @@ export default function WesternGameBanners() {
                 draggable={false}
                 durationMs={500}
               />
+              {!b.bare && (<>
               {/* Western vignette + bottom fade for text legibility */}
               <div
                 className="absolute inset-0"
@@ -219,6 +210,7 @@ export default function WesternGameBanners() {
                   {b.stack ? 'Stack Now' : 'Play Now'} <ChevronRight className="w-3.5 h-3.5" />
                 </span>
               </div>
+              </>)}
             </div>
           ))}
         </div>
