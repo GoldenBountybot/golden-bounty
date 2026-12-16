@@ -36,11 +36,9 @@ const HOME = [
 
 // ---- WesternGameBanners carousel ----
 const BANNERS = [
-  u('400f63f31_generated_image.png'), // Wild Bounty
-  u('e8873dacc_generated_image.png'), // Crown Coins
-  u('704331505_generated_image.png'), // Aviator
-  u('c6e6b2403_generated_image.png'), // Golden Stack Vault
-  u('e448825ee_generated_image.png'), // Plinko Drop
+  'https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/50e79770f1e0aca9549168ee0d1834ec_gamora-banner-1.png',
+  'https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/119b5e66471c35178059bfca7e95f439_gamora-banner-2.png',
+  'https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/0d46821a08a8b6965d5d1f951f40f0a4_gamora-banner-3.png',
 ];
 
 // ---- Bottom navigation tiles ----
