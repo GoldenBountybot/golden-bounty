@@ -1,46 +1,50 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/lib/LanguageContext';
-import NavLabel from '@/components/NavLabel';
 
-// Bottom bar rendered from the supplied artwork (public/bottom-nav.png).
-// Five tap zones sit over the bar; each one carries a gold Western label that
-// is drawn in the empty strip inside the bar, just under its icon, and follows
-// the app language.
-const NAV_ART = '/bottom-nav.png';
+// Bottom bar rendered from the supplied artwork. The artwork already carries its
+// own gold labels (Dashboard / Wallet / 777 / VIP / Profile), so the bar is one
+// image cropped to the visible pill with five transparent tap zones over it.
+const NAV_ART = 'https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/280dbe74c436ecd87dac3cbc24ce1257_gamora-navbar.gif';
+
+// Source art is 4096x2289 with transparent padding; the pill sits between 22.3%
+// and 74.4% of its height, i.e. a 4096x1237 band (3.31:1).
+const NAV_ASPECT = '4096 / 1237';
+const NAV_FOCUS = '50% 48.4%';
 
 export default function BottomNav() {
   const { t } = useLanguage();
 
   const slots = [
-    { to: '/dashboard', label: t('Dashboard') },
-    { to: '/dashboard?tab=stack', label: t('Stack') },
-    { to: '/', label: null, aria: t('Play Games') },
-    { to: '/dashboard?tab=vip', label: t('VIP') },
-    { to: '/profile', label: t('Profile') },
+    { to: '/dashboard', aria: t('Dashboard') },
+    { to: '/dashboard?tab=wallet', aria: t('Wallet') },
+    { to: '/', aria: t('Play Games') },
+    { to: '/dashboard?tab=vip', aria: t('VIP') },
+    { to: '/profile', aria: t('Profile') },
   ];
 
   return (
     <div className="fixed bottom-0 inset-x-0 z-30">
       <div className="relative mx-auto max-w-md">
-        <img
-          src={NAV_ART}
-          alt=""
-          draggable={false}
-          className="block w-full h-auto select-none"
-        />
-        <div className="absolute inset-0 grid grid-cols-5">
-          {slots.map(({ to, label, aria }, i) => (
-            <Link
-              key={i}
-              to={to}
-              aria-label={label || aria}
-              title={label || aria || ''}
-              className="relative transition-opacity active:opacity-70"
-            >
-              {label ? <NavLabel text={label} /> : null}
-            </Link>
-          ))}
+        <div className="relative w-full overflow-hidden" style={{ aspectRatio: NAV_ASPECT }}>
+          <img
+            src={NAV_ART}
+            alt=""
+            draggable={false}
+            className="absolute inset-0 w-full h-full select-none object-cover"
+            style={{ objectPosition: NAV_FOCUS }}
+          />
+          <div className="absolute inset-0 grid grid-cols-5">
+            {slots.map(({ to, aria }, i) => (
+              <Link
+                key={i}
+                to={to}
+                aria-label={aria}
+                title={aria}
+                className="transition-opacity active:opacity-70"
+              />
+            ))}
+          </div>
         </div>
       </div>
     </div>
