@@ -1,19 +1,25 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/lib/LanguageContext';
 
-// Bottom bar rendered from the supplied artwork. The artwork already carries its
-// own gold labels (Dashboard / Wallet / 777 / VIP / Profile), so the bar is one
-// image cropped to the visible pill with five transparent tap zones over it.
-const NAV_ART = 'https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/280dbe74c436ecd87dac3cbc24ce1257_gamora-navbar.gif';
-
-// Source art is 4096x2289 with transparent padding; the pill sits between 22.3%
-// and 74.4% of its height, i.e. a 4096x1237 band (3.31:1).
-const NAV_ASPECT = '4096 / 1237';
-const NAV_FOCUS = '50% 48.4%';
+// Bottom bar drawn from the supplied artwork. The art already carries its own
+// gold labels (Dashboard / Wallet / 777 / VIP / Profile) and the crown, so the
+// bar is the image plus five invisible tap zones.
+//
+// It is painted as a CSS background instead of an <img>: a background cannot be
+// long-pressed or right-click-saved, and the container also blocks the context
+// menu, dragging and text selection.
+const NAV_ART = 'https://media.base44.com/images/public/6b1fac6f5372e15c5abc24d2/104f1f807363d2601fb685930d485763_gamora-nav-9f4392d859.gif/v1/fit/w_1080,h_260,q_80,usm_0.66_1.00_0.01,enc_webp,quality_auto/104f1f807363d2601fb685930d485763_gamora-nav-9f4392d859.gif';
+const NAV_ASPECT = '3949 / 950';
 
 export default function BottomNav() {
   const { t } = useLanguage();
+
+  // Warm the cache so the bar does not pop in after the page.
+  useEffect(() => {
+    const img = new Image();
+    img.src = NAV_ART;
+  }, []);
 
   const slots = [
     { to: '/dashboard', aria: t('Dashboard') },
@@ -23,28 +29,35 @@ export default function BottomNav() {
     { to: '/profile', aria: t('Profile') },
   ];
 
+  const block = (e) => e.preventDefault();
+
   return (
-    <div className="fixed bottom-0 inset-x-0 z-30">
-      <div className="relative mx-auto max-w-md">
-        <div className="relative w-full overflow-hidden" style={{ aspectRatio: NAV_ASPECT }}>
-          <img
-            src={NAV_ART}
-            alt=""
-            draggable={false}
-            className="absolute inset-0 w-full h-full select-none object-cover"
-            style={{ objectPosition: NAV_FOCUS }}
-          />
-          <div className="absolute inset-0 grid grid-cols-5">
-            {slots.map(({ to, aria }, i) => (
-              <Link
-                key={i}
-                to={to}
-                aria-label={aria}
-                title={aria}
-                className="transition-opacity active:opacity-70"
-              />
-            ))}
-          </div>
+    <div className="fixed bottom-0 inset-x-0 z-30" onContextMenu={block}>
+      <div className="relative mx-auto max-w-md select-none" onDragStart={block}>
+        <div
+          aria-hidden="true"
+          className="relative w-full pointer-events-none"
+          style={{
+            aspectRatio: NAV_ASPECT,
+            backgroundImage: `url("${NAV_ART}")`,
+            backgroundSize: '100% 100%',
+            backgroundRepeat: 'no-repeat',
+            WebkitTouchCallout: 'none',
+            WebkitUserSelect: 'none',
+          }}
+        />
+        <div className="absolute inset-0 grid grid-cols-5">
+          {slots.map(({ to, aria }, i) => (
+            <Link
+              key={i}
+              to={to}
+              aria-label={aria}
+              title={aria}
+              draggable={false}
+              onContextMenu={block}
+              className="transition-opacity active:opacity-70"
+            />
+          ))}
         </div>
       </div>
     </div>
