@@ -62,11 +62,6 @@ const OUTCOME_META = {
   push: { color: '#fb923c', bg: 'rgba(251,146,60,0.14)', border: 'rgba(251,146,60,0.4)' },
 };
 
-const TABS = [
-  { id: 'wallet', label: 'Wallet', icon: Wallet },
-  { id: 'games', label: 'Games', icon: Gamepad2 },
-];
-
 export default function Profile() {
   const { logout } = useAuth();
   const navigate = useNavigate();
@@ -447,23 +442,7 @@ export default function Profile() {
 
         {view === 'profile' && (
         <>
-        {/* Segmented tabs — Wallet & Games */}
-        <div className="grid grid-cols-2 gap-3" style={{ animation: 'dashFadeIn 400ms ease both' }}>
-          {TABS.map(tb => {
-            const Icon = tb.icon;
-            const active = tab === tb.id;
-            return (
-              <button
-                key={tb.id}
-                onClick={() => setTab(tb.id)}
-                className="flex items-center justify-center gap-2 px-4 py-3 rounded-[14px] text-sm font-bold transition-all active:scale-95"
-                style={active ? goldActiveStyle : goldIdleStyle}
-              >
-                <Icon className="w-4 h-4" /> {t(tb.label)}
-              </button>
-            );
-          })}
-        </div>
+        <ProfileQuickActions tab={tab} setTab={setTab} onCashback={() => setView('cashback')} />
 
         {tab === 'wallet' && (
           <div className="flex flex-col gap-4" style={{ animation: 'dashFadeIn 400ms ease both' }}>
@@ -608,9 +587,6 @@ export default function Profile() {
           </div>
         )}
 
-
-        {/* Bottom action buttons */}
-        <ProfileQuickActions onCashback={() => setView('cashback')} />
         </>
         )}
 
