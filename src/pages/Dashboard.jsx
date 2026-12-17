@@ -438,13 +438,6 @@ export default function Dashboard() {
           <div className="relative -mx-4 -my-4 px-4 py-4 min-h-[calc(100vh-72px)]" style={{ animation: 'dashFadeIn 400ms ease both' }}>
             <div className="relative z-10 flex flex-col gap-4">
               <VipLevels totalDeposits={stake.totalDeposits} />
-              <button
-                onClick={() => navigate('/airdrop')}
-                className="w-full py-3.5 text-sm flex items-center justify-center gap-2 transition-all active:scale-95"
-                style={{ background: 'linear-gradient(135deg, #34d399, #10b981)', color: '#06281f', border: 'none', borderRadius: '14px', fontWeight: 800, boxShadow: '0 4px 14px rgba(52,211,153,0.35), inset 0 1px 0 rgba(255,255,255,0.45)' }}
-              >
-                <Gift className="w-4 h-4" /> {t("Claim Airdrop")}
-              </button>
             </div>
           </div>
         )}

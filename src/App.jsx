@@ -42,7 +42,6 @@ import Privacy from './pages/Privacy';
 import ResponsibleGaming from './pages/ResponsibleGaming';
 import Licenses from './pages/Licenses';
 import Faq from './pages/Faq';
-import Airdrop from './pages/Airdrop';
 import Bonus from './pages/Bonus';
 import BonusTurnover from './pages/BonusTurnover';
 import BonusOffer from './pages/BonusOffer';
@@ -233,7 +232,6 @@ const AuthenticatedApp = () => {
           <Route path="/responsible-gaming" element={<ResponsibleGaming />} />
           <Route path="/licenses" element={<Licenses />} />
           <Route path="/faq" element={<Faq />} />
-          <Route path="/airdrop" element={<Airdrop />} />
           <Route path="/bonus" element={<Bonus />} />
           <Route path="/bonus-turnover" element={<BonusTurnover />} />
           <Route path="/bonus-offer/:id" element={<BonusOffer />} />

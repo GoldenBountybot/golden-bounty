@@ -14,8 +14,6 @@ import AnimatedNumber from '@/components/AnimatedNumber';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { useLanguage } from '@/lib/LanguageContext';
 import { gameLabel } from '@/lib/gameLabel';
-import TaskSystem from '@/components/TaskSystem';
-import XPostTask from '@/components/XPostTask';
 import CashbackPanel from '@/components/CashbackPanel';
 import { formatDateTime } from '@/lib/dateFormat';
 import { getProfileCache, updateProfileCache, subscribeProfileCache, warmProfileCache } from '@/lib/profileCache';
@@ -95,8 +93,6 @@ export default function Profile() {
   const [view, setView] = useState('profile');
   const [rewards, setRewards] = useState([]);
   const [loadingRewards, setLoadingRewards] = useState(false);
-  const [bountyAllocation, setBountyAllocation] = useState(Number(cached.profile?.bounty_allocation ?? 0));
-  const [taskBounty, setTaskBounty] = useState(Number(cached.profile?.task_bounty ?? 0));
 
   // All account data comes from the shared warm cache: it renders instantly
   // from the cached copy and re-renders the moment fresh data lands — no
@@ -112,8 +108,6 @@ export default function Profile() {
         setPhone(u.phone || '');
         setGender(u.gender || '');
         setDob(u.date_of_birth || '');
-        setBountyAllocation(Number(u?.bounty_allocation ?? 0));
-        setTaskBounty(Number(u?.task_bounty ?? 0));
         // Player ID: their Telegram id when available, otherwise a generated one.
         if (!u.uid) {
           const uid = String(u.telegram_id || genUid());
@@ -354,24 +348,6 @@ export default function Profile() {
             <Copy className="w-4 h-4" style={{ color: 'rgba(212,175,55,0.7)' }} />
           </button>
 
-          {/* Bounty token allocation — shown above VIP & Promo */}
-          <button
-            onClick={() => navigate('/airdrop')}
-            className="w-full px-4 py-3 rounded-2xl flex items-center justify-between gap-2 transition-all active:scale-[0.98]"
-            style={{ background: 'linear-gradient(135deg, rgba(212,175,55,0.12), rgba(255,255,255,0.03))', border: '1px solid rgba(212,175,55,0.4)' }}
-          >
-            <div className="flex items-center gap-3">
-              <img src="https://cdn.jsdelivr.net/gh/GoldenBountybot/golden-bounty-assets@main/b44/11d70dbce_file_000000007ca8820782fc88a9cf61d873.png" alt="Bounty" className="w-9 h-9" />
-              <div className="text-left">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em]" style={{ color: 'rgba(212,175,55,0.8)' }}>{t("Bounty Token Allocation")}</p>
-                <p className="text-[14px] font-bold mt-0.5 tabular-nums" style={{ color: (bountyAllocation + taskBounty) > 0 ? '#34d399' : 'rgba(255,255,255,0.5)' }}>
-                  {(bountyAllocation + taskBounty).toFixed(2)} BOUNTY
-                </p>
-              </div>
-            </div>
-            <Gift className="w-4 h-4" style={{ color: 'rgba(212,175,55,0.7)' }} />
-          </button>
-
           {/* VIP Level + Stack Rate — two equal info cards */}
           <div className="w-full grid grid-cols-2 gap-3">
             <div className="dash-card p-3 flex flex-col gap-1">
@@ -547,18 +523,6 @@ export default function Profile() {
 
         {view === 'profile' && (
         <>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* Social tasks — earn BOUNTY */}
-        <TaskSystem profile={profile} onClaimed={(b) => setTaskBounty(b)} />
-
-        {/* X post task — submit, admin approves within 24h, claim 10 BOUNTY */}
-        <XPostTask profile={profile} onClaimed={(b) => setTaskBounty(b)} />
-        </div>
-
-        <p className="text-center text-[11px] italic" style={{ color: 'rgba(212,175,55,0.7)' }}>
-          {t("More Tasks Coming Soon")}
-        </p>
-
         {/* Segmented tabs — Wallet & Games */}
         <div className="grid grid-cols-2 gap-3" style={{ animation: 'dashFadeIn 400ms ease both' }}>
           {TABS.map(tb => {

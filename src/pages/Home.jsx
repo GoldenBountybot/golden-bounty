@@ -258,17 +258,6 @@ export default function Home() {
 
       <TelegramBotCta />
 
-      {/* Airdrop banner */}
-      <section className="relative z-10 max-w-none mx-auto px-4 lg:px-6 pb-2">
-        <Link to="/airdrop" className="block relative overflow-hidden rounded-2xl transition-transform active:scale-[0.99]" style={{ border: '1px solid rgba(212,175,55,0.3)', boxShadow: '0 8px 30px rgba(0,0,0,0.5)' }}>
-          <FadeImage
-            src="https://media.base44.com/images/public/6a5698edffaa42a5b6637776/c5be74b57_file_0000000070fc8211810809fdf8ca482e.png"
-            alt="Golden Bounty Airdrop — Claim BOUNTY tokens"
-            className="w-full h-auto block"
-            durationMs={500}
-          />
-        </Link>
-      </section>
 
       <div className="relative z-10"><SiteFooter /></div>
 

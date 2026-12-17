@@ -29,11 +29,6 @@ const SPLASH = [
   u('11d70dbce_file_000000007ca8820782fc88a9cf61d873.png'), // BOUNTY token logo
 ];
 
-// ---- Home page banners ----
-const HOME = [
-  'https://media.base44.com/images/public/6a5698edffaa42a5b6637776/c5be74b57_file_0000000070fc8211810809fdf8ca482e.png', // airdrop banner
-];
-
 // ---- WesternGameBanners carousel ----
 const BANNERS = [
   '/banner-1.png',
@@ -67,11 +62,6 @@ const VIP = [
 // ---- PromoWelcome ----
 const PROMO = [
   u('f23530b9f_file_00000000588c81f7b3cdd650f71b7b28.png'), // promo banner
-];
-
-// ---- Airdrop page ----
-const AIRDROP = [
-  u('c36d89e4b_file_000000000d648211a1ae80116606f30d.png'), // BOUNTY token banner
 ];
 
 // ---- Bonus page banners (Supabase media bucket) ----
@@ -141,7 +131,6 @@ export const PROVIDER_CARDS_REST = [...PG_CARD_URLS.slice(30), ...JILI_POPULAR_U
 export const CRITICAL_ASSETS = [
   ...SPLASH,
   ...BOTTOM_NAV,
-  ...HOME,
   ...BANNERS,
   ...GAME_CARDS,
   ...PG_CARD_URLS.slice(0, 8),
@@ -158,7 +147,6 @@ export const DEFERRED_ASSETS = [
   ...DASHBOARD,
   ...VIP,
   ...PROMO,
-  ...AIRDROP,
   ...BONUS,
   ...COIN_LOGOS,
   ...SUPPORT,
