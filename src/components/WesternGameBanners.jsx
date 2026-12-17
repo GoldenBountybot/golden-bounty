@@ -8,22 +8,22 @@ import FadeImage from '@/components/FadeImage';
 const BANNERS = [
   {
     title: 'First Deposit 100% Bonus',
-    image: 'https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/50e79770f1e0aca9549168ee0d1834ec_gamora-banner-1.png',
+    image: '/banner-1.png',
     link: '/bonus',
     accent: '#f0b438',
     bare: true,
   },
   {
-    title: 'Earn 2.22% Daily Profit',
-    image: 'https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/119b5e66471c35178059bfca7e95f439_gamora-banner-2.png',
-    link: '/dashboard?tab=stack',
+    title: 'Invite Friend \u00b7 10% Bonus',
+    image: '/banner-2.png',
+    link: '/referrals',
     accent: '#f0b438',
     bare: true,
   },
   {
-    title: 'Invite Friend · 10% Bonus',
-    image: 'https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/0d46821a08a8b6965d5d1f951f40f0a4_gamora-banner-3.png',
-    link: '/referrals',
+    title: 'Stack Balance \u00b7 2.22% APR',
+    image: '/banner-3.png',
+    link: '/dashboard?tab=stack',
     accent: '#f0b438',
     bare: true,
   },
@@ -117,7 +117,7 @@ export default function WesternGameBanners() {
               onPointerLeave={onPointerLeave}
               onPointerCancel={onPointerLeave}
               className="w-full shrink-0 cursor-pointer relative touch-none"
-              style={{ aspectRatio: '16 / 7' }}
+              style={{ aspectRatio: '3 / 1' }}
             >
               <FadeImage
                 src={b.image}
