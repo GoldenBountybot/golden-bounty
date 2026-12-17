@@ -1,0 +1,252 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Wallet as WalletIcon, ArrowDownToLine, ArrowUpFromLine, History, CheckCircle2, Clock, XCircle } from 'lucide-react';
+import { useCasinoAccount } from '@/lib/useCasinoAccount';
+import { getBalance, getMaxWithdrawable } from '@/lib/useCasinoBalance';
+import { swallowNextClick } from '@/lib/ghostClick';
+import PendingDepositCard from '@/components/wallet/PendingDepositCard';
+import DepositBonusOfferCard from '@/components/wallet/DepositBonusOfferCard';
+import DepositBonusChips from '@/components/bonus/DepositBonusChips';
+import StylishNotify from '@/components/StylishNotify';
+import AnimatedNumber from '@/components/AnimatedNumber';
+import { useToast } from '@/components/ui/use-toast';
+import { useLanguage } from '@/lib/LanguageContext';
+import { base44 } from '@/api/base44Client';
+import { formatDateTime } from '@/lib/dateFormat';
+import { hasTelegramBackButton } from '@/lib/telegram';
+import { getProfileCache, updateProfileCache } from '@/lib/profileCache';
+import { getCurrentUserIdSync } from '@/lib/currentUserId';
+import { useBonusWagerLock } from '@/lib/useBonusWagerLock';
+
+const SANS = "'Inter', 'Poppins', ui-sans-serif, system-ui, -apple-system, sans-serif";
+
+const STATUS_META = {
+  completed: { color: '#34d399', bg: 'rgba(52,211,153,0.14)', border: 'rgba(52,211,153,0.4)', icon: CheckCircle2, label: 'Success' },
+  approved:  { color: '#34d399', bg: 'rgba(52,211,153,0.14)', border: 'rgba(52,211,153,0.4)', icon: CheckCircle2, label: 'Success' },
+  pending:   { color: '#fb923c', bg: 'rgba(251,146,60,0.14)', border: 'rgba(251,146,60,0.4)', icon: Clock, label: 'Pending' },
+  rejected:  { color: '#f87171', bg: 'rgba(248,113,113,0.14)', border: 'rgba(248,113,113,0.4)', icon: XCircle, label: 'Rejected' },
+};
+
+export default function Wallet() {
+  const navigate = useNavigate();
+  const acct = useCasinoAccount();
+  const bonusLock = useBonusWagerLock();
+  const { t } = useLanguage();
+  const { toast } = useToast();
+  const [depAmt, setDepAmt] = useState('');
+  const [wdAmt, setWdAmt] = useState('');
+  const [history, setHistory] = useState(() =>
+    (getProfileCache().txs || []).filter(t => t.type === 'deposit' || t.type === 'withdraw'));
+  const [notify, setNotify] = useState(null);
+  const showNotify = (title, description) => setNotify({ title, description });
+
+  const heading = { fontFamily: SANS, fontWeight: 700, letterSpacing: '-0.01em' };
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const uid = getCurrentUserIdSync() || (await base44.auth.me().catch(() => null))?.id;
+        if (!uid || !active) return;
+        const rows = await base44.entities.Transaction.filter({ user_id: uid }, '-created_date', 50);
+        updateProfileCache({ txs: rows });
+        if (active) setHistory(rows.filter(t => t.type === 'deposit' || t.type === 'withdraw'));
+      } catch { /* ignore */ }
+    })();
+    return () => { active = false; };
+  }, []);
+
+  const doDeposit = async (amount) => {
+    const n = Number(amount);
+    if (!n || n <= 0) { toast({ title: t("Enter a valid amount") }); return; }
+    if (n < 3) { toast({ title: t("Minimum deposit is $3.00") }); return; }
+    navigate(`/pay?amount=${encodeURIComponent(n)}`);
+    setDepAmt('');
+  };
+
+  const lastDepositAt = useRef(0);
+  const fireDeposit = () => {
+    if (Date.now() - lastDepositAt.current < 500) return;
+    lastDepositAt.current = Date.now();
+    swallowNextClick();
+    doDeposit(depAmt);
+  };
+
+  const doWithdraw = () => {
+    if (bonusLock.locked) {
+      showNotify(
+        t("Bonus turnover not completed"),
+        `Complete $${bonusLock.remaining.toFixed(2)} more turnover on your bonus before withdrawing.`
+      );
+      return;
+    }
+    const n = Number(wdAmt);
+    if (!n || n <= 0) { showNotify(t("Enter a valid amount")); return; }
+    if (n < 3) { showNotify(t("Minimum withdrawal is $3.00")); return; }
+    const cents = Math.round(n * 100);
+    const bal = getBalance();
+    const max = getMaxWithdrawable();
+    if (cents > Math.round(bal * 100)) { showNotify(t("Insufficient balance")); return; }
+    if (cents > Math.round(max * 100)) {
+      showNotify(
+        t("Wagering requirement not met"),
+        bal - max > 0
+          ? `Play through or stack $${(bal - max).toFixed(2)} of your deposit before withdrawing.`
+          : t("Only winnings above your locked deposit can be withdrawn.")
+      );
+      return;
+    }
+    setWdAmt('');
+    navigate(`/withdraw?amount=${encodeURIComponent(n)}`);
+  };
+
+  return (
+    <div className="relative min-h-screen pb-24 lg:pb-6" style={{ background: '#0D0D0D', fontFamily: SANS }}>
+      <div className="pointer-events-none fixed inset-0 z-0" style={{ background: 'radial-gradient(120% 60% at 50% -10%, rgba(212,175,55,0.12), transparent 60%), radial-gradient(80% 50% at 100% 110%, rgba(212,175,55,0.06), transparent 60%)' }} />
+
+      <header
+        className="sticky top-0 z-30"
+        style={{ background: 'rgba(13,13,13,0.72)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', borderBottom: '1px solid rgba(212,175,55,0.22)' }}
+      >
+        <div
+          className="relative max-w-none mx-auto px-4 py-3 flex items-center gap-3"
+          style={hasTelegramBackButton() ? { paddingTop: 'calc(var(--tg-content-safe-area-inset-top, 2.25rem) + 0.25rem)' } : undefined}
+        >
+          {!hasTelegramBackButton() && (
+            <button
+              onClick={() => window.history.back()}
+              title="Back"
+              className="flex items-center justify-center w-10 h-10 rounded-xl transition-all active:scale-95"
+              style={{ border: '1px solid rgba(212,175,55,0.3)', background: 'rgba(255,255,255,0.03)', color: '#D4AF37' }}
+            >
+              <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+            </button>
+          )}
+
+          <div className="absolute left-1/2 -translate-x-1/2 flex items-center justify-center gap-2 pointer-events-none">
+            <div className="flex items-center justify-center w-9 h-9 rounded-xl" style={{ background: 'linear-gradient(135deg,#FFD700,#C89B3C)', boxShadow: '0 0 14px rgba(212,175,55,0.45)' }}>
+              <WalletIcon className="w-5 h-5" style={{ color: '#1a1408' }} />
+            </div>
+            <span className="text-lg font-extrabold tracking-tight whitespace-nowrap" style={{ ...heading, color: '#D4AF37' }}>
+              {t("Wallet")}
+            </span>
+          </div>
+          <div className="flex-1" />
+        </div>
+      </header>
+
+      <main className="relative z-10 max-w-none mx-auto px-4 py-4 flex flex-col gap-4">
+        <div
+          className="dash-card relative overflow-hidden p-5"
+          style={{ animation: 'dashFadeIn 400ms ease both', background: 'linear-gradient(135deg, rgba(212,175,55,0.10), rgba(255,255,255,0.03))', border: '1px solid rgba(212,175,55,0.35)' }}
+        >
+          <div className="pointer-events-none absolute -top-10 -right-8 w-40 h-40 rounded-full" style={{ background: 'radial-gradient(circle, rgba(212,175,55,0.22), transparent 70%)' }} />
+          <div className="flex items-center justify-between">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em]" style={{ color: 'rgba(212,175,55,0.85)' }}>{t("Total Balance")}</p>
+            <div className="flex items-center justify-center w-10 h-10 rounded-xl" style={{ background: 'linear-gradient(135deg,#FFD700,#C89B3C)', boxShadow: '0 0 18px rgba(212,175,55,0.5)' }}>
+              <WalletIcon className="w-5 h-5" style={{ color: '#1a1408' }} />
+            </div>
+          </div>
+          <div className="mt-2 flex items-end gap-1">
+            <span className="text-3xl font-extrabold tabular-nums" style={{ color: '#fff', ...heading }}>
+              $<AnimatedNumber value={acct.balance} duration={900} decimals={2} />
+            </span>
+          </div>
+          <div className="mt-3 flex items-center gap-3 text-[11px]" style={{ color: 'rgba(255,255,255,0.55)' }}>
+            <span>{t("Withdrawable:")} <span style={{ color: '#D4AF37', fontWeight: 700 }}>${acct.maxWithdrawable.toFixed(2)}</span></span>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-4" style={{ animation: 'dashFadeIn 400ms ease both' }}>
+          <PendingDepositCard />
+          <DepositBonusOfferCard />
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="dash-card p-5">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="flex items-center justify-center w-9 h-9 rounded-xl" style={{ background: 'rgba(52,211,153,0.14)', border: '1px solid rgba(52,211,153,0.35)' }}>
+                  <ArrowDownToLine className="w-4 h-4" style={{ color: '#34d399' }} />
+                </div>
+                <h2 className="text-base font-bold" style={{ ...heading, color: '#D4AF37' }}>{t("Deposit")}</h2>
+              </div>
+              <DepositBonusChips />
+              <div className="flex gap-2 flex-wrap mb-3">
+                {[50, 100, 500, 1000].map(a => (
+                  <button key={a} onClick={() => doDeposit(a)} className="px-3 py-2 rounded-xl text-xs font-bold transition-all active:scale-95" style={{ border: '1px solid rgba(212,175,55,0.3)', background: 'rgba(255,255,255,0.03)', color: '#D4AF37' }}>
+                    ${a}
+                  </button>
+                ))}
+              </div>
+              <div className="flex gap-2">
+                <input type="number" value={depAmt} onChange={e => setDepAmt(e.target.value)} placeholder={t("Custom amount")} className="dash-input flex-1 px-4 py-3 text-sm" />
+                <button onPointerDown={fireDeposit} onClick={fireDeposit} className="dash-btn-gold px-6 py-3 text-sm">{t("Deposit")}</button>
+              </div>
+            </div>
+
+            <div className="dash-card p-5">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="flex items-center justify-center w-9 h-9 rounded-xl" style={{ background: 'rgba(248,113,113,0.14)', border: '1px solid rgba(248,113,113,0.35)' }}>
+                  <ArrowUpFromLine className="w-4 h-4" style={{ color: '#f87171' }} />
+                </div>
+                <h2 className="text-base font-bold" style={{ ...heading, color: '#D4AF37' }}>{t("Withdraw")}</h2>
+              </div>
+              <div className="flex gap-2 mb-2">
+                <input type="number" value={wdAmt} onChange={e => setWdAmt(e.target.value)} placeholder={t("Amount to withdraw")} className="dash-input flex-1 px-4 py-3 text-sm" />
+                <button
+                  onClick={doWithdraw}
+                  className="px-6 py-3 text-sm rounded-2xl font-extrabold transition-all active:scale-95"
+                  style={{
+                    background: 'linear-gradient(135deg, #34d399, #059669)',
+                    color: '#062018',
+                    border: 'none',
+                    boxShadow: '0 4px 14px rgba(52,211,153,0.35), inset 0 1px 0 rgba(255,255,255,0.45)',
+                  }}
+                >{t("Withdraw")}</button>
+              </div>
+              <p className="text-[11px]" style={{ color: 'rgba(255,255,255,0.45)' }}>{t("Withdraw creates a request — funds sent after admin approval.")}</p>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2.5">
+            <div className="flex items-center gap-2 px-1">
+              <History className="w-4 h-4" style={{ color: '#D4AF37' }} />
+              <h2 className="text-sm font-bold" style={{ ...heading, color: '#D4AF37' }}>{t("Transaction History")}</h2>
+            </div>
+            {history.length === 0 ? (
+              <p className="text-[12px] px-1" style={{ color: 'rgba(255,255,255,0.45)' }}>{t("No transactions yet.")}</p>
+            ) : history.map(tx => {
+              const credit = tx.type === 'deposit';
+              const sm = STATUS_META[tx.status] || STATUS_META.pending;
+              const SIcon = sm.icon;
+              return (
+                <div key={tx.id} className="dash-card p-4 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <div className="flex items-center justify-center w-10 h-10 rounded-xl shrink-0" style={{ background: credit ? 'rgba(52,211,153,0.12)' : 'rgba(248,113,113,0.12)', border: `1px solid ${credit ? 'rgba(52,211,153,0.3)' : 'rgba(248,113,113,0.3)'}` }}>
+                      {credit ? <ArrowDownToLine className="w-4 h-4" style={{ color: '#34d399' }} /> : <ArrowUpFromLine className="w-4 h-4" style={{ color: '#f87171' }} />}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold" style={{ color: '#fff' }}>
+                        {credit ? t("Deposit") : t("Withdraw")} · <span style={{ color: credit ? '#34d399' : '#f87171' }}>{credit ? '+' : '−'}${Number(tx.amount).toFixed(2)}</span>
+                      </p>
+                      <p className="text-[11px] truncate" style={{ color: 'rgba(255,255,255,0.5)' }}>{tx.method}{tx.reference ? ` · ${tx.reference.slice(0, 16)}` : ''}</p>
+                      {tx.created_date && (
+                        <p className="text-[10px]" style={{ color: 'rgba(255,255,255,0.4)' }}>
+                          {formatDateTime(tx.created_date, { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' })}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <span className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold shrink-0" style={{ color: sm.color, background: sm.bg, border: `1px solid ${sm.border}` }}>
+                    <SIcon className="w-3 h-3" /> {sm.label}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </main>
+
+      <StylishNotify data={notify} onDone={() => setNotify(null)} />
+    </div>
+  );
+}
