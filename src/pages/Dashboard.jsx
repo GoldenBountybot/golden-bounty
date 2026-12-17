@@ -65,8 +65,8 @@ export default function Dashboard() {
   // (it's already preloaded on app start — without this the admin override URL
   // only arrives after the SiteSetting fetch, so the image visibly swaps in).
   const [stackBanner, setStackBanner] = useState(() =>
-    localStorage.getItem('gb_stack_banner') ||
-    'https://cdn.jsdelivr.net/gh/GoldenBountybot/golden-bounty-assets@main/b44/e4a14a054_file_0000000014cc821197a44e24a1a46272.png');
+    localStorage.getItem('gb_stack_banner_v2') ||
+    'https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/1185a43b365335634d56715e915f241d_stack-balance-banner.png');
   const [notify, setNotify] = useState(null);
   const [stackHistOpen, setStackHistOpen] = useState(false);
   const showNotify = (title, description) => setNotify({ title, description });
@@ -95,7 +95,7 @@ export default function Dashboard() {
       try {
         const list = await base44.entities.SiteSetting.filter({ name: 'stack_banner', active: true });
         if (list[0]?.image_url) {
-          localStorage.setItem('gb_stack_banner', list[0].image_url);
+          localStorage.setItem('gb_stack_banner_v2', list[0].image_url);
           if (active) setStackBanner(list[0].image_url);
         }
       } catch { /* ignore */ }
