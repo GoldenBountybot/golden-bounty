@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Layers, Lock, ArrowLeftRight, Shield, History, Headphones, ChevronRight,
+  Layers, Lock, ArrowLeftRight, Shield, Headphones, ChevronRight,
 } from 'lucide-react';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { useLanguage } from '@/lib/LanguageContext';
@@ -25,7 +25,6 @@ export default function DashboardMenu({ tab, goTab, onClose, user }) {
     ...(user?.role === 'admin'
       ? [{ id: 'admin', label: t('Admin Panel'), Icon: Shield, to: '/admin' }]
       : []),
-    { id: 'history', label: t('History'), Icon: History, to: '/history' },
     { id: 'support', label: t('Support 7/24'), Icon: Headphones, to: '/live-support', color: '#34d399' },
   ];
 
