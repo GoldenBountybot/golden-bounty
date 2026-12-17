@@ -90,7 +90,7 @@ export default function Profile() {
     .reduce((s, x) => s + (Number(x.amount) || 0), 0));
   const [menuOpen, setMenuOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
-  const [view, setView] = useState('profile');
+  const [view, setView] = useState(() => new URLSearchParams(window.location.search).get('view') || 'profile');
   const [rewards, setRewards] = useState([]);
   const [loadingRewards, setLoadingRewards] = useState(false);
 

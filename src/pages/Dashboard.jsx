@@ -14,6 +14,7 @@ import DepositBonusChips from '@/components/bonus/DepositBonusChips';
 import StackFaq from '@/components/StackFaq';
 import StackHistoryModal from '@/components/StackHistoryModal';
 import PayPinCard from '@/components/PayPinCard';
+import DashboardMenu from '@/components/DashboardMenu';
 import VipLevels from '@/components/VipLevels';
 import BackButton from '@/components/BackButton';
 import StylishNotify from '@/components/StylishNotify';
@@ -232,100 +233,20 @@ export default function Dashboard() {
           </div>
           <div className="flex-1" />
 
-          {tab && (
-            <button
-              onClick={() => setMenuOpen(o => !o)}
-              title="Menu"
-              className="flex items-center justify-center w-10 h-10 rounded-xl transition-all active:scale-95 shrink-0"
-              /* Nudged left so Telegram's own top-right controls don't cover it */
-              style={{ border: '1px solid rgba(212,175,55,0.3)', background: 'rgba(255,255,255,0.03)', color: '#D4AF37', marginRight: hasTelegramBackButton() ? 'calc(2.75rem + 20px)' : '8px' }}
-            >
-              <Menu className="w-5 h-5" />
-            </button>
+          <button
+            onClick={() => setMenuOpen(o => !o)}
+            title="Menu"
+            className="flex items-center justify-center w-10 h-10 rounded-xl transition-all active:scale-95 shrink-0"
+            /* Nudged left so Telegram's own top-right controls don't cover it */
+            style={{ border: '1px solid rgba(212,175,55,0.3)', background: 'rgba(255,255,255,0.03)', color: '#D4AF37', marginRight: hasTelegramBackButton() ? 'calc(2.75rem + 20px)' : '8px' }}
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+
+          {menuOpen && (
+            <DashboardMenu tab={tab} goTab={goTab} onClose={() => setMenuOpen(false)} user={user} />
           )}
         </div>
-
-        {menuOpen && tab !== 'stack' && tab !== 'vip' && (
-          <div className="max-w-none mx-auto px-4 pb-3 flex items-center gap-2 overflow-x-auto" style={{ animation: 'dashFadeIn 250ms ease both', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}>
-            {TABS.map(tb => {
-              const Icon = tb.icon;
-              const active = tab === tb.id;
-              return (
-                <button
-                  key={tb.id}
-                  onClick={() => { goTab(tb.id); setMenuOpen(false); }}
-                  title={t(tb.label)}
-                  className="flex items-center justify-center gap-1.5 px-3 h-10 rounded-xl text-xs font-bold transition-all active:scale-95 shrink-0 whitespace-nowrap"
-                  style={{
-                    border: active ? '1px solid rgba(212,175,55,0.6)' : '1px solid rgba(212,175,55,0.22)',
-                    background: active ? 'linear-gradient(135deg,#FFD700,#C89B3C)' : 'rgba(255,255,255,0.03)',
-                    color: active ? '#1a1408' : '#D4AF37',
-                  }}
-                >
-                  <Icon className="w-4 h-4" /> {t(tb.label)}
-                </button>
-              );
-            })}
-            <button
-              onClick={() => { setMenuOpen(false); navigate('/wallet'); }}
-              title={t("Wallet")}
-              className="flex items-center justify-center gap-1.5 px-3 h-10 rounded-xl text-xs font-bold transition-all active:scale-95 shrink-0 whitespace-nowrap"
-              style={{ border: '1px solid rgba(212,175,55,0.22)', background: 'rgba(255,255,255,0.03)', color: '#D4AF37' }}
-            >
-              <Wallet className="w-4 h-4" /> {t("Wallet")}
-            </button>
-            <button
-              onClick={() => { goTab('paypin'); setMenuOpen(false); }}
-              title={t("Pay Pin")}
-              className="flex items-center justify-center gap-1.5 px-3 h-10 rounded-xl text-xs font-bold transition-all active:scale-95 shrink-0 whitespace-nowrap"
-              style={{
-                border: tab === 'paypin' ? '1px solid rgba(212,175,55,0.6)' : '1px solid rgba(212,175,55,0.22)',
-                background: tab === 'paypin' ? 'linear-gradient(135deg,#FFD700,#C89B3C)' : 'rgba(255,255,255,0.03)',
-                color: tab === 'paypin' ? '#1a1408' : '#D4AF37',
-              }}
-            >
-              <Lock className="w-4 h-4" /> {t("Pay Pin")}
-            </button>
-            <button
-              onClick={() => navigate('/swap')}
-              title={t("Swap")}
-              className="flex items-center justify-center gap-1.5 px-3 h-10 rounded-xl text-xs font-bold transition-all active:scale-95 shrink-0 whitespace-nowrap"
-              style={{ border: '1px solid rgba(212,175,55,0.22)', background: 'rgba(255,255,255,0.03)', color: '#D4AF37' }}
-            >
-              <ArrowLeftRight className="w-4 h-4" /> {t("Swap")}
-            </button>
-            {user?.role !== 'agent' && user?.role !== 'admin' && (
-              <button
-                onClick={() => navigate('/agents')}
-                title={t("Agents")}
-                className="flex items-center justify-center gap-1.5 px-3 h-10 rounded-xl text-xs font-bold transition-all active:scale-95 shrink-0 whitespace-nowrap"
-                style={{ border: '1px solid rgba(212,175,55,0.3)', background: 'rgba(255,255,255,0.03)', color: '#D4AF37' }}
-              >
-                <Shield className="w-4 h-4" /> {t("Agents")}
-              </button>
-            )}
-            {(user?.role === 'agent' || user?.role === 'admin') && (
-              <button
-                onClick={() => navigate('/agent')}
-                title={t("Agent Panel")}
-                className="flex items-center justify-center gap-1.5 px-3 h-10 rounded-xl text-xs font-bold transition-all active:scale-95 shrink-0 whitespace-nowrap"
-                style={{ border: '1px solid rgba(212,175,55,0.3)', background: 'rgba(255,255,255,0.03)', color: '#D4AF37' }}
-              >
-                <Shield className="w-4 h-4" /> {t("Agent")}
-              </button>
-            )}
-            {user?.role === 'admin' && (
-              <button
-                onClick={() => navigate('/admin')}
-                title={t("Admin Panel")}
-                className="flex items-center justify-center gap-1.5 px-3 h-10 rounded-xl text-xs font-bold transition-all active:scale-95 shrink-0 whitespace-nowrap"
-                style={{ border: '1px solid rgba(212,175,55,0.3)', background: 'rgba(255,255,255,0.03)', color: '#D4AF37' }}
-              >
-                <Shield className="w-4 h-4" /> {t("Admin")}
-              </button>
-            )}
-          </div>
-        )}
       </header>
 
       <main className="relative z-10 max-w-none mx-auto px-4 py-4 flex flex-col gap-4">
