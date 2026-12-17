@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Wallet, Crown, Layers, Lock, ArrowLeftRight, Shield, ArrowDownToLine, ArrowUpFromLine,
-  History, Gift, RotateCcw, Users, Sparkles, Headphones, ArrowRightLeft, ChevronRight,
+  History, Headphones, ArrowRightLeft, ChevronRight,
 } from 'lucide-react';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { useLanguage } from '@/lib/LanguageContext';
@@ -31,10 +31,6 @@ export default function DashboardMenu({ tab, goTab, onClose, user }) {
     { id: 'deposit', label: t('Deposit'), Icon: ArrowDownToLine, to: '/pay', color: '#34d399' },
     { id: 'withdraw', label: t('Withdraw'), Icon: ArrowUpFromLine, to: '/withdraw', color: '#f87171' },
     { id: 'history', label: t('History'), Icon: History, to: '/history' },
-    { id: 'bonus', label: t('Bonus'), Icon: Gift, to: '/bonus' },
-    { id: 'cashback', label: t('Cashback'), Icon: RotateCcw, to: '/profile?view=cashback', color: '#34d399' },
-    { id: 'referrals', label: t('Referrals'), Icon: Users, to: '/referrals' },
-    { id: 'events', label: t('Events'), Icon: Sparkles, to: '/events' },
     { id: 'support', label: t('Support 7/24'), Icon: Headphones, to: '/live-support', color: '#34d399' },
     { id: 'migrate', label: t('Bind Old Account'), Icon: ArrowRightLeft, to: '/migrate' },
   ];
