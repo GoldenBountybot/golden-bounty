@@ -1,8 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Wallet, Crown, Layers, Lock, ArrowLeftRight, Shield, ArrowDownToLine, ArrowUpFromLine,
-  History, Headphones, ArrowRightLeft, ChevronRight,
+  Layers, Lock, ArrowLeftRight, Shield, History, Headphones, ChevronRight,
 } from 'lucide-react';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { useLanguage } from '@/lib/LanguageContext';
@@ -15,8 +14,6 @@ export default function DashboardMenu({ tab, goTab, onClose, user }) {
 
   const items = [
     { id: 'stack', label: t('Stack'), Icon: Layers, isTab: true, active: tab === 'stack' },
-    { id: 'vip', label: t('VIP'), Icon: Crown, isTab: true, active: tab === 'vip' },
-    { id: 'wallet', label: t('Wallet'), Icon: Wallet, to: '/wallet' },
     { id: 'paypin', label: t('Pay Pin'), Icon: Lock, isTab: true, active: tab === 'paypin' },
     { id: 'swap', label: t('Swap'), Icon: ArrowLeftRight, to: '/swap' },
     ...(user?.role !== 'agent' && user?.role !== 'admin'
@@ -28,11 +25,8 @@ export default function DashboardMenu({ tab, goTab, onClose, user }) {
     ...(user?.role === 'admin'
       ? [{ id: 'admin', label: t('Admin Panel'), Icon: Shield, to: '/admin' }]
       : []),
-    { id: 'deposit', label: t('Deposit'), Icon: ArrowDownToLine, to: '/pay', color: '#34d399' },
-    { id: 'withdraw', label: t('Withdraw'), Icon: ArrowUpFromLine, to: '/withdraw', color: '#f87171' },
     { id: 'history', label: t('History'), Icon: History, to: '/history' },
     { id: 'support', label: t('Support 7/24'), Icon: Headphones, to: '/live-support', color: '#34d399' },
-    { id: 'migrate', label: t('Bind Old Account'), Icon: ArrowRightLeft, to: '/migrate' },
   ];
 
   const hoverClass = 'transition-all duration-200 active:scale-[0.98] hover:-translate-y-0.5';
