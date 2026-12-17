@@ -370,7 +370,7 @@ export default function PayMethod() {
           <TrustWalletDeposit
             amount={amount}
             onBack={() => { setView('choose'); }}
-            onDone={() => { navigate('/dashboard'); }}
+            onDone={() => { navigate('/wallet'); }}
           />
         )}
 
@@ -378,14 +378,14 @@ export default function PayMethod() {
           <MetaMaskDeposit
             amount={amount}
             onBack={() => { setView('choose'); }}
-            onDone={() => { navigate('/dashboard'); }}
+            onDone={() => { navigate('/wallet'); }}
           />
         )}
 
         {view === 'phantom-sol' && (
           <PhantomSolanaDeposit
             amount={amount}
-            onDone={() => { navigate('/dashboard'); }}
+            onDone={() => { navigate('/wallet'); }}
           />
         )}
 
@@ -393,7 +393,7 @@ export default function PayMethod() {
           <TonkeeperDeposit
             amount={amount}
             onBack={() => { setView('choose'); }}
-            onDone={() => { navigate('/dashboard'); }}
+            onDone={() => { navigate('/wallet'); }}
           />
         )}
         </>

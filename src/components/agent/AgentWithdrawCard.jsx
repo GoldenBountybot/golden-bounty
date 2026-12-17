@@ -72,7 +72,7 @@ export default function AgentWithdrawCard({ initialAmount = 0, onSuccess }) {
           ${done.amount.toFixed(2)} has been transferred to agent {done.agent}. Please contact the agent to receive your payout.
         </p>
         <p className="text-[12px]" style={{ color: 'rgba(255,255,255,0.5)' }}>Your updated balance is ${Number(done.balance).toFixed(2)}.</p>
-        <button onClick={() => (window.location.href = '/dashboard?tab=wallet')} className="dash-btn-gold px-6 py-3 text-sm">Back to Wallet</button>
+        <button onClick={() => (window.location.href = '/wallet')} className="dash-btn-gold px-6 py-3 text-sm">Back to Wallet</button>
       </div>
     );
   }

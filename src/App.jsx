@@ -29,6 +29,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import PromoWelcome from './pages/PromoWelcome';
 import Dashboard from './pages/Dashboard';
+import Wallet from './pages/Wallet';
 import Admin from './pages/Admin';
 import Profile from './pages/Profile';
 import HistoryPage from './pages/HistoryPage';
@@ -220,6 +221,7 @@ const AuthenticatedApp = () => {
         {/* App pages — persistent bottom nav */}
         <Route element={<BottomNavLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/wallet" element={<Wallet />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/history" element={<HistoryPage />} />
           <Route path="/notifications" element={<Notifications />} />

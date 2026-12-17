@@ -24,7 +24,7 @@ export default function BottomNav() {
 
   const slots = [
     { to: '/dashboard', aria: t('Dashboard') },
-    { to: '/dashboard?tab=wallet', aria: t('Wallet') },
+    { to: '/wallet', aria: t('Wallet') },
     { to: '/', aria: t('Play Games') },
     { to: '/dashboard?tab=vip', aria: t('VIP') },
     { to: '/profile', aria: t('Profile') },

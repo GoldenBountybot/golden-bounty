@@ -181,7 +181,7 @@ export default function Withdraw() {
       }).catch(() => { /* non-critical — withdrawal already saved */ });
       toast({ title: t("Withdrawal requested"), description: t("Pending admin approval.") });
       setWalletAddr(''); setSelectedNet(null); setPayPin('');
-      navigate('/dashboard?tab=wallet');
+      navigate('/wallet');
     } catch {
       toast({ title: t("Submission failed"), description: t("Please try again.") });
     }

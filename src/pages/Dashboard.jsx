@@ -31,9 +31,8 @@ import { useBonusWagerLock } from '@/lib/useBonusWagerLock';
 const SANS = "'Inter', 'Poppins', ui-sans-serif, system-ui, -apple-system, sans-serif";
 
 const TABS = [
-  { id: 'wallet', label: 'Wallet', icon: Wallet },
-  { id: 'vip', label: 'VIP', icon: Crown },
   { id: 'stack', label: 'Stack', icon: Layers },
+  { id: 'vip', label: 'VIP', icon: Crown },
 ];
 
 const STATUS_META = {
@@ -46,7 +45,7 @@ const STATUS_META = {
 export default function Dashboard() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
-  const [tab, setTab] = useState(params.get('tab') || 'wallet');
+  const [tab, setTab] = useState(params.get('tab') || 'stack');
   const acct = useCasinoAccount();
   const stake = useStake();
   const bonusLock = useBonusWagerLock();
@@ -74,7 +73,10 @@ export default function Dashboard() {
   // Keep the active tab in sync with the URL query param so navigation from the
   // bottom bar (e.g. clicking Dashboard while on ?tab=stack) updates the view.
   useEffect(() => {
-    setTab(params.get('tab') || 'wallet');
+    const q = params.get('tab');
+    // The wallet moved to its own page — keep old links working.
+    if (q === 'wallet') { navigate('/wallet', { replace: true }); return; }
+    setTab(q || 'stack');
   }, [params]);
 
   useEffect(() => {
@@ -102,7 +104,7 @@ export default function Dashboard() {
 
   const goTab = (id) => {
     setTab(id);
-    if (id === 'wallet') setParams({}, { replace: true });
+    if (id === 'stack') setParams({}, { replace: true });
     else setParams({ tab: id }, { replace: true });
   };
 
@@ -230,7 +232,7 @@ export default function Dashboard() {
           </div>
           <div className="flex-1" />
 
-          {tab !== 'stack' && tab !== 'vip' && (
+          {tab && (
             <button
               onClick={() => setMenuOpen(o => !o)}
               title="Menu"
@@ -264,6 +266,14 @@ export default function Dashboard() {
                 </button>
               );
             })}
+            <button
+              onClick={() => { setMenuOpen(false); navigate('/wallet'); }}
+              title={t("Wallet")}
+              className="flex items-center justify-center gap-1.5 px-3 h-10 rounded-xl text-xs font-bold transition-all active:scale-95 shrink-0 whitespace-nowrap"
+              style={{ border: '1px solid rgba(212,175,55,0.22)', background: 'rgba(255,255,255,0.03)', color: '#D4AF37' }}
+            >
+              <Wallet className="w-4 h-4" /> {t("Wallet")}
+            </button>
             <button
               onClick={() => { goTab('paypin'); setMenuOpen(false); }}
               title={t("Pay Pin")}
@@ -319,119 +329,6 @@ export default function Dashboard() {
       </header>
 
       <main className="relative z-10 max-w-none mx-auto px-4 py-4 flex flex-col gap-4">
-        {/* Large balance card */}
-        <div
-          className="dash-card relative overflow-hidden p-5"
-          style={{ animation: 'dashFadeIn 400ms ease both', background: 'linear-gradient(135deg, rgba(212,175,55,0.10), rgba(255,255,255,0.03))', border: '1px solid rgba(212,175,55,0.35)' }}
-        >
-          <div className="pointer-events-none absolute -top-10 -right-8 w-40 h-40 rounded-full" style={{ background: 'radial-gradient(circle, rgba(212,175,55,0.22), transparent 70%)' }} />
-          <div className="flex items-center justify-between">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em]" style={{ color: 'rgba(212,175,55,0.85)' }}>{t("Total Balance")}</p>
-            <div className="flex items-center justify-center w-10 h-10 rounded-xl" style={{ background: 'linear-gradient(135deg,#FFD700,#C89B3C)', boxShadow: '0 0 18px rgba(212,175,55,0.5)' }}>
-              <Wallet className="w-5 h-5" style={{ color: '#1a1408' }} />
-            </div>
-          </div>
-          <div className="mt-2 flex items-end gap-1">
-            <span className="text-3xl font-extrabold tabular-nums" style={{ color: '#fff', ...heading }}>
-              $<AnimatedNumber value={acct.balance} duration={900} decimals={2} />
-            </span>
-          </div>
-          <div className="mt-3 flex items-center gap-3 text-[11px]" style={{ color: 'rgba(255,255,255,0.55)' }}>
-            <span>{t("Withdrawable:")} <span style={{ color: '#D4AF37', fontWeight: 700 }}>${acct.maxWithdrawable.toFixed(2)}</span></span>
-          </div>
-        </div>
-
-        {tab === 'wallet' && (
-          <div className="flex flex-col gap-4" style={{ animation: 'dashFadeIn 400ms ease both' }}>
-            <PendingDepositCard />
-            <DepositBonusOfferCard />
-            {/* Deposit & Withdraw cards */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <div className="dash-card p-5">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="flex items-center justify-center w-9 h-9 rounded-xl" style={{ background: 'rgba(52,211,153,0.14)', border: '1px solid rgba(52,211,153,0.35)' }}>
-                    <ArrowDownToLine className="w-4 h-4" style={{ color: '#34d399' }} />
-                  </div>
-                  <h2 className="text-base font-bold" style={{ ...heading, color: '#D4AF37' }}>{t("Deposit")}</h2>
-                </div>
-                <DepositBonusChips />
-                <div className="flex gap-2 flex-wrap mb-3">
-                  {[50, 100, 500, 1000].map(a => (
-                    <button key={a} onClick={() => doDeposit(a)} className="px-3 py-2 rounded-xl text-xs font-bold transition-all active:scale-95" style={{ border: '1px solid rgba(212,175,55,0.3)', background: 'rgba(255,255,255,0.03)', color: '#D4AF37' }}>
-                      ${a}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex gap-2">
-                  <input type="number" value={depAmt} onChange={e => setDepAmt(e.target.value)} placeholder={t("Custom amount")} className="dash-input flex-1 px-4 py-3 text-sm" />
-                  <button onPointerDown={fireDeposit} onClick={fireDeposit} className="dash-btn-gold px-6 py-3 text-sm">{t("Deposit")}</button>
-                </div>
-              </div>
-
-              <div className="dash-card p-5">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="flex items-center justify-center w-9 h-9 rounded-xl" style={{ background: 'rgba(248,113,113,0.14)', border: '1px solid rgba(248,113,113,0.35)' }}>
-                    <ArrowUpFromLine className="w-4 h-4" style={{ color: '#f87171' }} />
-                  </div>
-                  <h2 className="text-base font-bold" style={{ ...heading, color: '#D4AF37' }}>{t("Withdraw")}</h2>
-                </div>
-                <div className="flex gap-2 mb-2">
-                  <input type="number" value={wdAmt} onChange={e => setWdAmt(e.target.value)} placeholder={t("Amount to withdraw")} className="dash-input flex-1 px-4 py-3 text-sm" />
-                  <button
-                    onClick={doWithdraw}
-                    className="px-6 py-3 text-sm rounded-2xl font-extrabold transition-all active:scale-95"
-                    style={{
-                      background: 'linear-gradient(135deg, #34d399, #059669)',
-                      color: '#062018',
-                      border: 'none',
-                      boxShadow: '0 4px 14px rgba(52,211,153,0.35), inset 0 1px 0 rgba(255,255,255,0.45)',
-                    }}
-                  >{t("Withdraw")}</button>
-                </div>
-                <p className="text-[11px]" style={{ color: 'rgba(255,255,255,0.45)' }}>{t("Withdraw creates a request — funds sent after admin approval.")}</p>
-              </div>
-            </div>
-
-            {/* History */}
-            <div className="flex flex-col gap-2.5">
-              <div className="flex items-center gap-2 px-1">
-                <History className="w-4 h-4" style={{ color: '#D4AF37' }} />
-                <h2 className="text-sm font-bold" style={{ ...heading, color: '#D4AF37' }}>{t("Transaction History")}</h2>
-              </div>
-              {history.length === 0 ? (
-                <p className="text-[12px] px-1" style={{ color: 'rgba(255,255,255,0.45)' }}>{t("No transactions yet.")}</p>
-              ) : history.map(tx => {
-                const credit = tx.type === 'deposit';
-                const sm = STATUS_META[tx.status] || STATUS_META.pending;
-                const SIcon = sm.icon;
-                return (
-                  <div key={tx.id} className="dash-card p-4 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <div className="flex items-center justify-center w-10 h-10 rounded-xl shrink-0" style={{ background: credit ? 'rgba(52,211,153,0.12)' : 'rgba(248,113,113,0.12)', border: `1px solid ${credit ? 'rgba(52,211,153,0.3)' : 'rgba(248,113,113,0.3)'}` }}>
-                        {credit ? <ArrowDownToLine className="w-4 h-4" style={{ color: '#34d399' }} /> : <ArrowUpFromLine className="w-4 h-4" style={{ color: '#f87171' }} />}
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-sm font-bold" style={{ color: '#fff' }}>
-                          {credit ? t("Deposit") : t("Withdraw")} · <span style={{ color: credit ? '#34d399' : '#f87171' }}>{credit ? '+' : '−'}${Number(tx.amount).toFixed(2)}</span>
-                        </p>
-                        <p className="text-[11px] truncate" style={{ color: 'rgba(255,255,255,0.5)' }}>{tx.method}{tx.reference ? ` · ${tx.reference.slice(0, 16)}` : ''}</p>
-                        {tx.created_date && (
-                          <p className="text-[10px]" style={{ color: 'rgba(255,255,255,0.4)' }}>
-                            {formatDateTime(tx.created_date, { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' })}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    <span className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold shrink-0" style={{ color: sm.color, background: sm.bg, border: `1px solid ${sm.border}` }}>
-                      <SIcon className="w-3 h-3" /> {sm.label}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
         {tab === 'paypin' && <PayPinCard />}
 
         {tab === 'vip' && (

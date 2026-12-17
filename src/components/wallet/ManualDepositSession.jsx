@@ -139,7 +139,7 @@ export default function ManualDepositSession({ amount, method, network, onBack }
         <p className="text-sm" style={{ color: 'rgba(255,255,255,0.7)' }}>
           {t('{amount} has been credited to your balance.', { amount: `$${Number(amount).toFixed(2)}` })}
         </p>
-        <Link to="/dashboard" className="dash-btn-gold px-6 py-2.5 text-sm">{t('Go to Dashboard')}</Link>
+        <Link to="/wallet" className="dash-btn-gold px-6 py-2.5 text-sm">{t('Wallet')}</Link>
       </div>
     );
   }
