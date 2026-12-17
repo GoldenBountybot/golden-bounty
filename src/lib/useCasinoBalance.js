@@ -279,7 +279,7 @@ function addRoundWin(amount) {
 }
 
 // Credit the REAL wallet directly — used by cashback, free-spin wins, and
-// task/airdrop rewards. Routes through the secure creditBonus backend function
+// bonus rewards. Routes through the secure creditBonus backend function
 // (which caps the amount and logs a Transaction) instead of commitBalanceDelta
 // (which now rejects positive deltas to prevent free-money hacks).
 async function addRealBalance(amount, type = 'bonus', note = '', claimedLoss = 0) {

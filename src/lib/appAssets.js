@@ -1,5 +1,5 @@
 // Central registry of ALL image assets used across the app's non-game pages
-// (Home, Dashboard, Pay, Withdraw, Profile, Airdrop, Referrals, Swap, etc.).
+// (Home, Dashboard, Pay, Withdraw, Profile, Referrals, Swap, etc.).
 //
 // These are preloaded during the app splash screen so that every page's
 // images, banners, and icons are already in the browser cache the moment

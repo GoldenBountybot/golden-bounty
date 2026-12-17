@@ -43,7 +43,7 @@ WITHDRAWALS:
 - Withdrawal status can be tracked on the Profile page (Pending / Confirmed / Rejected).
 
 ACCOUNT & PROFILE:
-- Profile page shows wallet balance, VIP level, stack rate, promo code, BOUNTY token allocation, deposit/withdraw history, and betting history.
+- Profile page shows wallet balance, VIP level, stack rate, promo code, deposit/withdraw history, and betting history.
 - Users can edit their username and mobile number.
 
 VIP LEVELS (based on total deposits):
