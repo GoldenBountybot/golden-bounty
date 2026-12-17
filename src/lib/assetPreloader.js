@@ -210,7 +210,7 @@ export async function preloadDynamicAssets(base44) {
     safeList('Avatar', 'image_url'),
   ]);
   // Default Stack banner (used when no admin SiteSetting override exists)
-  urls.add('https://cdn.jsdelivr.net/gh/GoldenBountybot/golden-bounty-assets@main/b44/e4a14a054_file_0000000014cc821197a44e24a1a46272.png');
+  urls.add('https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/1185a43b365335634d56715e915f241d_stack-balance-banner.png');
   // strict + pin: fully decoded and kept in memory so nothing pops in later
   await preloadAssets([...urls], null, false, true, true);
 }
