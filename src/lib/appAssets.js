@@ -47,7 +47,7 @@ const BOTTOM_NAV = [
 
 // ---- Dashboard / Stack ----
 const DASHBOARD = [
-  u('e4a14a054_file_0000000014cc821197a44e24a1a46272.png'), // stack banner default
+  'https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/1185a43b365335634d56715e915f241d_stack-balance-banner.png', // stack banner default
 ];
 
 // ---- VIP level logos (Dashboard VIP tab + Profile) ----
