@@ -12,9 +12,6 @@ import React from 'react';
 // ring instantly instead of being visibly downloaded every time.
 const LOGO_URL = 'https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/4e0abb542bd2afb149a1eae6d34438e2_gamora-splash-logo.png';
 
-// Full-bleed background video (muted, looping) behind the loading UI.
-const BG_VIDEO_URL = 'https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/56a4fc3e411f145f0f33e12b7f25b2bc_gamora-bg.mp4';
-
 export default function AppLoadingScreen({ progress = 0 }) {
   const pct = Math.max(0, Math.min(100, Math.round(progress)));
 
@@ -82,23 +79,9 @@ export default function AppLoadingScreen({ progress = 0 }) {
       className="fixed inset-0 z-[9998] flex flex-col items-center justify-center overflow-hidden"
       style={{ background: 'transparent' }}
     >
-      {/* Background video — muted, looping, covers the whole screen */}
-      <video
-        className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
-        src={BG_VIDEO_URL}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        style={{ filter: 'brightness(0.88) saturate(0.95)' }}
-        aria-hidden="true"
-      />
-      {/* Deep purple wash — tints the video without hiding it */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{ background: 'linear-gradient(180deg, rgba(22,6,40,0.40) 0%, rgba(30,10,54,0.50) 50%, rgba(12,3,22,0.60) 100%)' }}
-      />
+      {/* The background video is NOT rendered here: the one in index.html (#boot-bg)
+          already plays behind the app and is removed only after this screen closes.
+          Rendering a second copy here was what made the video start over twice. */}
 
       {/* Rotating sunburst light rays behind the emblem */}
       <div
@@ -121,7 +104,7 @@ export default function AppLoadingScreen({ progress = 0 }) {
       />
 
       {/* Vignette */}
-      <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse at center, transparent 45%, rgba(8,2,16,0.45) 100%)' }} />
+      <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse at center, transparent 55%, rgba(8,2,16,0.30) 100%)' }} />
 
       {/* Floating gold particles */}
       {particles}
