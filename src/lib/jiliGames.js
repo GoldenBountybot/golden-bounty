@@ -2,7 +2,8 @@
 // tile carries the provider's own artwork and name.
 // Each entry: [GameId, name, category]
 // category: 2 Popular · 3 Slot · 4 Fishing · 5 Table & Card · 6 Bingo · 8 Arcade
-const CDN = 'https://wbgame.tadagaming.com/us-official-jiliusweb/production/images/games/';
+// Covers ship with the app from our own domain (public/jili/). The provider's
+// own CDN blocks some networks, which left the JILI tiles blank.
 
 export const JILI_CATEGORIES = [
   { id: 0, label: 'All' },
@@ -176,8 +177,7 @@ export const JILI_GAMES = RAW.map(([id, name, cat]) => ({
   id,
   name,
   cat,
-  cover: `${CDN}Game${id}/Icon_${id}_small.webp`,
-  art: `${CDN}Game${id}/Icon_${id}_big.webp`,
+  cover: `/jili/${id}.webp`,
 }));
 
 export function getJiliGame(id) {
