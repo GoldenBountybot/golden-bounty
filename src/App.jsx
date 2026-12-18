@@ -96,7 +96,6 @@ const AuthenticatedApp = () => {
 
   useEffect(() => {
     // The loading screen's own background + logo first, so it paints instantly.
-    preloadImage('https://cdn.jsdelivr.net/gh/GoldenBountybot/golden-bounty-assets@main/b44/f8c7eb4bd_golden_bounty_fullscreen_vertical.png');
     preloadImage('https://cdn.jsdelivr.net/gh/GoldenBountybot/golden-bounty-assets@main/b44/logo_192.png');
     preloadImage('https://cdn.jsdelivr.net/gh/GoldenBountybot/golden-bounty-assets@main/b44/c39869f00_file_000000003b6c821193c37e7c968d77f2.png');
     // Account data (profile, transactions, history, stake numbers) is fetched
@@ -136,6 +135,14 @@ const AuthenticatedApp = () => {
     warmAllAccountData().finally(() => { if (alive) setDataReady(true); });
     return () => { alive = false; };
   }, [isLoadingAuth, isAuthenticated]);
+
+  // The boot background video in index.html sits behind the app until the
+  // loading screen is gone — remove it so it never shows behind the real UI.
+  useEffect(() => {
+    if (showLoadingScreen) return;
+    const boot = document.getElementById('boot-bg-video');
+    if (boot) { boot.pause(); boot.remove(); }
+  }, [showLoadingScreen]);
 
   // Once the loading screen is done, warm all game assets in the background so they
   // are already cached when the user taps into a game — near-instant load.
