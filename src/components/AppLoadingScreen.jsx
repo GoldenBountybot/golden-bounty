@@ -12,6 +12,9 @@ import React from 'react';
 // ring instantly instead of being visibly downloaded every time.
 const LOGO_URL = 'https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/4e0abb542bd2afb149a1eae6d34438e2_gamora-splash-logo.png';
 
+// Full-bleed background video (muted, looping) behind the loading UI.
+const BG_VIDEO_URL = 'https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/56a4fc3e411f145f0f33e12b7f25b2bc_gamora-bg.mp4';
+
 export default function AppLoadingScreen({ progress = 0 }) {
   const pct = Math.max(0, Math.min(100, Math.round(progress)));
 
@@ -79,6 +82,22 @@ export default function AppLoadingScreen({ progress = 0 }) {
       className="fixed inset-0 z-[9998] flex flex-col items-center justify-center overflow-hidden"
       style={{ background: 'radial-gradient(circle at 50% 45%, #3d1173 0%, #240a46 45%, #12041f 100%)' }}
     >
+      {/* Background video — muted, looping, covers the whole screen */}
+      <video
+        className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
+        src={BG_VIDEO_URL}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        aria-hidden="true"
+      />
+      {/* Purple wash over the video so the emblem and wordmark stay readable */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{ background: 'radial-gradient(circle at 50% 45%, rgba(36,10,70,0.30) 0%, rgba(18,4,31,0.70) 100%)' }}
+      />
       {/* Splash background image — painted as a CSS background so it shows the
           instant the bytes arrive (preloaded in index.html), no fade delay. */}
       <div
