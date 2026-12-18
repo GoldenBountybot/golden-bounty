@@ -5,7 +5,10 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    // Let the Worker set long cache headers on the art (banners, nav GIF,
+    // hashed build files) instead of the default must-revalidate.
+    "run_worker_first": true
   },
   "d1_databases": [
     {
