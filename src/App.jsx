@@ -96,7 +96,7 @@ const AuthenticatedApp = () => {
 
   useEffect(() => {
     // The loading screen's own background + logo first, so it paints instantly.
-    preloadImage('https://cdn.jsdelivr.net/gh/GoldenBountybot/golden-bounty-assets@main/b44/logo_192.png');
+    preloadImage('https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/4e0abb542bd2afb149a1eae6d34438e2_gamora-splash-logo.png');
     preloadImage('https://cdn.jsdelivr.net/gh/GoldenBountybot/golden-bounty-assets@main/b44/c39869f00_file_000000003b6c821193c37e7c968d77f2.png');
     // Account data (profile, transactions, history, stake numbers) is fetched
     // WHILE the images download — waiting until the loading screen finished
