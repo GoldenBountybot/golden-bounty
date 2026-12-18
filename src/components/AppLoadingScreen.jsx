@@ -30,8 +30,8 @@ export default function AppLoadingScreen({ progress = 0 }) {
         <div
           style={{
             width: '6px', height: '6px', borderRadius: '50%',
-            background: 'linear-gradient(135deg, #fff3c4, #d4a843)',
-            boxShadow: '0 0 5px rgba(255,210,100,0.85)',
+            background: 'linear-gradient(135deg, #b8964f, #6a4f21)',
+            boxShadow: '0 0 5px rgba(190,140,60,0.4)',
             transform: 'translate(-50%, -50%)',
           }}
         />
@@ -51,7 +51,7 @@ export default function AppLoadingScreen({ progress = 0 }) {
         <div
           style={{
             width: '1.5px', height: '6px',
-            background: 'rgba(214,178,98,0.6)',
+            background: 'rgba(150,115,55,0.45)',
             borderRadius: '1px',
             transform: 'translate(-50%, -50%)',
           }}
@@ -91,12 +91,13 @@ export default function AppLoadingScreen({ progress = 0 }) {
         loop
         playsInline
         preload="auto"
+        style={{ filter: 'brightness(0.45) saturate(0.8)' }}
         aria-hidden="true"
       />
-      {/* Purple wash over the video so the emblem and wordmark stay readable */}
+      {/* Deep purple wash over the video — the whole background reads in the app's own dark colour */}
       <div
         className="absolute inset-0 pointer-events-none"
-        style={{ background: 'radial-gradient(circle at 50% 45%, rgba(36,10,70,0.30) 0%, rgba(18,4,31,0.70) 100%)' }}
+        style={{ background: 'linear-gradient(180deg, rgba(16,3,28,0.80) 0%, rgba(26,8,48,0.88) 50%, rgba(9,2,16,0.94) 100%)' }}
       />
 
       {/* Rotating sunburst light rays behind the emblem */}
@@ -104,7 +105,7 @@ export default function AppLoadingScreen({ progress = 0 }) {
         className="absolute pointer-events-none"
         style={{
           width: '680px', height: '680px', borderRadius: '50%',
-          background: `conic-gradient(from 0deg, transparent 0deg, rgba(255,200,80,0.07) 7deg, transparent 14deg, transparent 28deg, rgba(255,200,80,0.07) 35deg, transparent 42deg, transparent 56deg, rgba(255,200,80,0.07) 63deg, transparent 70deg, transparent 84deg, rgba(255,200,80,0.07) 91deg, transparent 98deg, transparent 112deg, rgba(255,200,80,0.07) 119deg, transparent 126deg, transparent 140deg, rgba(255,200,80,0.07) 147deg, transparent 154deg, transparent 168deg, rgba(255,200,80,0.07) 175deg, transparent 182deg, transparent 196deg, rgba(255,200,80,0.07) 203deg, transparent 210deg, transparent 224deg, rgba(255,200,80,0.07) 231deg, transparent 238deg, transparent 252deg, rgba(255,200,80,0.07) 259deg, transparent 266deg, transparent 280deg, rgba(255,200,80,0.07) 287deg, transparent 294deg, transparent 308deg, rgba(255,200,80,0.07) 315deg, transparent 322deg, transparent 336deg, rgba(255,200,80,0.07) 343deg, transparent 350deg)`,
+          background: `conic-gradient(from 0deg, transparent 0deg, rgba(255,200,80,0.035) 7deg, transparent 14deg, transparent 28deg, rgba(255,200,80,0.03) 35deg, transparent 42deg, transparent 56deg, rgba(255,200,80,0.03) 63deg, transparent 70deg, transparent 84deg, rgba(255,200,80,0.03) 91deg, transparent 98deg, transparent 112deg, rgba(255,200,80,0.03) 119deg, transparent 126deg, transparent 140deg, rgba(255,200,80,0.03) 147deg, transparent 154deg, transparent 168deg, rgba(255,200,80,0.03) 175deg, transparent 182deg, transparent 196deg, rgba(255,200,80,0.03) 203deg, transparent 210deg, transparent 224deg, rgba(255,200,80,0.03) 231deg, transparent 238deg, transparent 252deg, rgba(255,200,80,0.03) 259deg, transparent 266deg, transparent 280deg, rgba(255,200,80,0.03) 287deg, transparent 294deg, transparent 308deg, rgba(255,200,80,0.03) 315deg, transparent 322deg, transparent 336deg, rgba(255,200,80,0.03) 343deg, transparent 350deg)`,
           animation: 'appRayRotate 45s linear infinite',
         }}
       />
@@ -114,7 +115,7 @@ export default function AppLoadingScreen({ progress = 0 }) {
         className="absolute pointer-events-none"
         style={{
           width: '520px', height: '520px', borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(255,200,80,0.14) 0%, rgba(255,180,60,0.04) 40%, transparent 70%)',
+          background: 'radial-gradient(circle, rgba(255,200,80,0.03) 0%, rgba(255,180,60,0.02) 40%, transparent 70%)',
           animation: 'loaderGlow 3s ease-in-out infinite',
         }}
       />
@@ -135,8 +136,8 @@ export default function AppLoadingScreen({ progress = 0 }) {
           className="absolute inset-0"
           style={{
             borderRadius: '50%',
-            border: '2px solid rgba(214,178,98,0.5)',
-            boxShadow: '0 0 28px rgba(255,200,80,0.35), inset 0 0 14px rgba(255,200,80,0.1)',
+            border: '2px solid rgba(148,112,52,0.5)',
+            boxShadow: '0 0 24px rgba(200,150,60,0.16), inset 0 0 14px rgba(200,150,60,0.06)',
             animation: 'appRingOuter 14s linear infinite',
           }}
         >
@@ -152,7 +153,7 @@ export default function AppLoadingScreen({ progress = 0 }) {
             const angle = (i / 24) * 360;
             return (
               <div key={i} className="absolute left-1/2 top-1/2" style={{ transform: `rotate(${angle}deg) translateY(-68px)` }}>
-                <div style={{ width: '3px', height: '3px', borderRadius: '50%', background: 'rgba(255,215,120,0.7)', transform: 'translate(-50%, -50%)' }} />
+                <div style={{ width: '3px', height: '3px', borderRadius: '50%', background: 'rgba(176,136,66,0.5)', transform: 'translate(-50%, -50%)' }} />
               </div>
             );
           })}
@@ -163,7 +164,7 @@ export default function AppLoadingScreen({ progress = 0 }) {
           className="absolute inset-[18px]"
           style={{
             borderRadius: '50%',
-            border: '1.5px dashed rgba(255,215,120,0.55)',
+            border: '1.5px dashed rgba(158,120,55,0.45)',
             animation: 'appRingInner 6s linear infinite',
           }}
         />
@@ -173,9 +174,9 @@ export default function AppLoadingScreen({ progress = 0 }) {
           className="absolute inset-[28px] rounded-full"
           style={{
             border: '2px solid transparent',
-            borderTopColor: 'rgba(255,235,150,0.95)',
-            borderLeftColor: 'rgba(255,215,0,0.4)',
-            boxShadow: '0 0 16px rgba(255,200,80,0.4)',
+            borderTopColor: 'rgba(198,162,84,0.8)',
+            borderLeftColor: 'rgba(150,110,40,0.3)',
+            boxShadow: '0 0 14px rgba(200,150,60,0.18)',
             animation: 'appRingMid 4s linear infinite',
           }}
         />
@@ -196,12 +197,12 @@ export default function AppLoadingScreen({ progress = 0 }) {
             className="rounded-full flex items-center justify-center"
             style={{
               width: '80px', height: '80px',
-              border: '3px solid rgba(214,178,98,0.95)',
-              background: 'radial-gradient(circle, rgba(60,22,110,0.98), rgba(18,4,32,1))',
+              border: '3px solid rgba(150,115,55,0.9)',
+              background: 'radial-gradient(circle, rgba(32,11,58,1), rgba(9,2,18,1))',
               /* One single calm glow. Previously two glow animations (2.2s +
                  3s) ran together and their peaks lined up every few seconds,
                  producing a sudden lightning-like flash behind the ring. */
-              boxShadow: '0 0 22px rgba(255,200,80,0.65), inset 0 0 12px rgba(255,210,120,0.3)',
+              boxShadow: '0 0 20px rgba(200,150,60,0.22), inset 0 0 12px rgba(200,150,60,0.1)',
               animation: 'appCoinGlow 3s ease-in-out infinite',
             }}
           >
@@ -212,7 +213,7 @@ export default function AppLoadingScreen({ progress = 0 }) {
                 width: '66px', height: '66px',
                 background: `url(${LOGO_URL}) center/contain no-repeat`,
                 mixBlendMode: 'screen',
-                filter: 'drop-shadow(0 0 6px rgba(255,200,80,0.5))',
+                filter: 'brightness(0.7) saturate(0.9) drop-shadow(0 0 6px rgba(200,150,60,0.25))',
               }}
             />
           </div>
