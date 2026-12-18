@@ -10,7 +10,7 @@ import React from 'react';
 // Same logo artwork as a 25KB 192px copy (the full-size file is 2.1MB and made
 // the loading screen wait seconds on a phone connection). Preloaded in
 // index.html, so it paints with the ring instantly.
-const LOGO_URL = 'https://cdn.jsdelivr.net/gh/GoldenBountybot/golden-bounty-assets@main/b44/logo_192.png';
+const LOGO_URL = 'https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/4e0abb542bd2afb149a1eae6d34438e2_gamora-splash-logo.png';
 
 export default function AppLoadingScreen({ progress = 0 }) {
   const pct = Math.max(0, Math.min(100, Math.round(progress)));
@@ -191,11 +191,14 @@ export default function AppLoadingScreen({ progress = 0 }) {
           >
             <div
               role="img"
-              aria-label="Golden Bounty"
+              aria-label="GAMORA"
               style={{
-                width: '72px', height: '72px',
+                width: '76px', height: '76px',
                 background: `url(${LOGO_URL}) center/contain no-repeat`,
-                filter: 'brightness(1.15) contrast(1.08) saturate(1.1) drop-shadow(0 0 8px rgba(255,215,120,0.45))',
+                /* screen blend drops the emblem's black backdrop so only the gold
+                   crown + GAMORA wordmark sit on the coin. */
+                mixBlendMode: 'screen',
+                filter: 'brightness(1.1) contrast(1.05) saturate(1.05) drop-shadow(0 0 8px rgba(255,215,120,0.4))',
               }}
             />
           </div>
