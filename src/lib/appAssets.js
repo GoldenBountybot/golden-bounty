@@ -129,18 +129,17 @@ export const PROVIDER_CARDS_REST = [...PG_CARD_URLS.slice(30), ...JILI_POPULAR_U
 export const CRITICAL_ASSETS = [
   ...SPLASH,
   ...BOTTOM_NAV,
-  ...BANNERS,
-  ...GAME_CARDS,
-  ...PG_CARD_URLS.slice(0, 8),
-  ...JILI_POPULAR_URLS.slice(0, 8),
+  BANNERS[0],
 ];
 
 // Everything else (other pages, coin logos, VIP badges, remaining provider
 // covers) is warmed in the background right after entry, so those pages are
 // still instant without delaying the app opening.
 export const DEFERRED_ASSETS = [
-  ...PG_CARD_URLS.slice(8, 30),
-  ...JILI_POPULAR_URLS.slice(8, 30),
+  ...BANNERS.slice(1),
+  ...GAME_CARDS,
+  ...PG_CARD_URLS.slice(0, 30),
+  ...JILI_POPULAR_URLS.slice(0, 30),
   ...ENDO_CARD_URLS.slice(0, 24),
   ...DASHBOARD,
   ...VIP,
