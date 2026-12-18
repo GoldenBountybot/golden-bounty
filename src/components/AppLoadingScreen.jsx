@@ -91,13 +91,13 @@ export default function AppLoadingScreen({ progress = 0 }) {
         loop
         playsInline
         preload="auto"
-        style={{ filter: 'brightness(0.45) saturate(0.8)' }}
+        style={{ filter: 'brightness(0.88) saturate(0.95)' }}
         aria-hidden="true"
       />
-      {/* Deep purple wash over the video — the whole background reads in the app's own dark colour */}
+      {/* Deep purple wash — tints the video without hiding it */}
       <div
         className="absolute inset-0 pointer-events-none"
-        style={{ background: 'linear-gradient(180deg, rgba(16,3,28,0.80) 0%, rgba(26,8,48,0.88) 50%, rgba(9,2,16,0.94) 100%)' }}
+        style={{ background: 'linear-gradient(180deg, rgba(22,6,40,0.40) 0%, rgba(30,10,54,0.50) 50%, rgba(12,3,22,0.60) 100%)' }}
       />
 
       {/* Rotating sunburst light rays behind the emblem */}
@@ -121,7 +121,7 @@ export default function AppLoadingScreen({ progress = 0 }) {
       />
 
       {/* Vignette */}
-      <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse at center, transparent 32%, rgba(0,0,0,0.72) 100%)' }} />
+      <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse at center, transparent 45%, rgba(8,2,16,0.45) 100%)' }} />
 
       {/* Floating gold particles */}
       {particles}
