@@ -112,6 +112,9 @@ const AuthenticatedApp = () => {
     preloadAssets(CRITICAL_ASSETS, (p) => setLoadProgress(Math.min(p, 95)), false, true, true)
       .then(() => { setStaticReady(true); setLoadProgress(100); })
       .catch(() => setStaticReady(true));
+    // Never let image downloading hold the app open: whatever has not landed in
+    // 1.2s keeps loading in the background after entry.
+    const staticCap = setTimeout(() => { setStaticReady(true); setLoadProgress(100); }, 1200);
     // Global safety net: no matter what happens (a hanging CDN, a stalled
     // decode, anything), never let the loading screen trap the user — force
     // the app open after 15s so they can use it even with missing assets.
@@ -119,8 +122,8 @@ const AuthenticatedApp = () => {
       setStaticReady(true);
       setDataReady(true);
       setLoadProgress(100);
-    }, 20000);
-    return () => clearTimeout(safety);
+    }, 4000);
+    return () => { clearTimeout(staticCap); clearTimeout(safety); };
   }, []);
 
   // Preload EVERY account dataset (profile name/username, wallet, transactions,
@@ -133,7 +136,9 @@ const AuthenticatedApp = () => {
     if (!isAuthenticated) { setDataReady(true); return; }
     let alive = true;
     warmAllAccountData().finally(() => { if (alive) setDataReady(true); });
-    return () => { alive = false; };
+    // Account data that is slow to arrive fills in on its own after entry.
+    const dataCap = setTimeout(() => { if (alive) setDataReady(true); }, 1500);
+    return () => { alive = false; clearTimeout(dataCap); };
   }, [isLoadingAuth, isAuthenticated]);
 
   // The boot background video in index.html sits behind the app until the
