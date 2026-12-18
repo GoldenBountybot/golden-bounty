@@ -140,8 +140,10 @@ const AuthenticatedApp = () => {
   // loading screen is gone — remove it so it never shows behind the real UI.
   useEffect(() => {
     if (showLoadingScreen) return;
-    const boot = document.getElementById('boot-bg-video');
-    if (boot) { boot.pause(); boot.remove(); }
+    const bootVideo = document.getElementById('boot-bg-video');
+    if (bootVideo) bootVideo.pause();
+    const boot = document.getElementById('boot-bg');
+    if (boot) boot.remove();
   }, [showLoadingScreen]);
 
   // Once the loading screen is done, warm all game assets in the background so they
