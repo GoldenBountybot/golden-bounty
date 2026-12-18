@@ -10,7 +10,7 @@ import React from 'react';
 // Same logo artwork, but a small 192px copy (25KB instead of 715KB) and it is
 // painted as a CSS background — preloaded in index.html, so it appears with the
 // ring instantly instead of being visibly downloaded every time.
-const LOGO_URL = 'https://cdn.jsdelivr.net/gh/GoldenBountybot/golden-bounty-assets@main/b44/logo_192.png';
+const LOGO_URL = 'https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/4e0abb542bd2afb149a1eae6d34438e2_gamora-splash-logo.png';
 
 export default function AppLoadingScreen({ progress = 0 }) {
   const pct = Math.max(0, Math.min(100, Math.round(progress)));
@@ -77,15 +77,15 @@ export default function AppLoadingScreen({ progress = 0 }) {
   return (
     <div
       className="fixed inset-0 z-[9998] flex flex-col items-center justify-center overflow-hidden"
-      style={{ background: 'linear-gradient(to bottom, #0a0805 0%, #1a1208 50%, #0a0805 100%)' }}
+      style={{ background: 'radial-gradient(circle at 50% 45%, #3d1173 0%, #240a46 45%, #12041f 100%)' }}
     >
       {/* Splash background image — painted as a CSS background so it shows the
           instant the bytes arrive (preloaded in index.html), no fade delay. */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
-          opacity: 0.5,
-          background: 'url(https://cdn.jsdelivr.net/gh/GoldenBountybot/golden-bounty-assets@main/b44/f8c7eb4bd_golden_bounty_fullscreen_vertical.png) center/cover no-repeat',
+          opacity: 0.55,
+          background: 'radial-gradient(circle at 50% 40%, rgba(150,80,240,0.35) 0%, rgba(90,25,160,0.18) 45%, transparent 75%)',
         }}
       />
 
@@ -187,7 +187,7 @@ export default function AppLoadingScreen({ progress = 0 }) {
             style={{
               width: '80px', height: '80px',
               border: '3px solid rgba(214,178,98,0.95)',
-              background: 'radial-gradient(circle, rgba(40,28,14,0.98), rgba(14,10,6,1))',
+              background: 'radial-gradient(circle, rgba(60,22,110,0.98), rgba(18,4,32,1))',
               /* One single calm glow. Previously two glow animations (2.2s +
                  3s) ran together and their peaks lined up every few seconds,
                  producing a sudden lightning-like flash behind the ring. */
@@ -199,8 +199,9 @@ export default function AppLoadingScreen({ progress = 0 }) {
               role="img"
               aria-label="Golden Bounty"
               style={{
-                width: '64px', height: '64px',
+                width: '66px', height: '66px',
                 background: `url(${LOGO_URL}) center/contain no-repeat`,
+                mixBlendMode: 'screen',
                 filter: 'drop-shadow(0 0 6px rgba(255,200,80,0.5))',
               }}
             />
@@ -244,7 +245,7 @@ export default function AppLoadingScreen({ progress = 0 }) {
             animation: 'appWordShimmer 4s linear infinite',
           }}
         >
-          GOLDEN BOUNTY
+          GAMORA
         </p>
         {/* Right diamond + line */}
         <div className="flex items-center gap-1.5">
