@@ -7,10 +7,10 @@ import React from 'react';
 // ornamental corner flourishes, floating gold particles, and an elegant
 // progress bar with a glowing leading dot. Pure loading indicator.
 
-// Same logo artwork, but a small 192px copy (25KB instead of 715KB) and it is
-// painted as a CSS background — preloaded in index.html, so it appears with the
-// ring instantly instead of being visibly downloaded every time.
-const LOGO_URL = 'https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/4e0abb542bd2afb149a1eae6d34438e2_gamora-splash-logo.png';
+// Same logo artwork as a 25KB 192px copy (the full-size file is 2.1MB and made
+// the loading screen wait seconds on a phone connection). Preloaded in
+// index.html, so it paints with the ring instantly.
+const LOGO_URL = 'https://cdn.jsdelivr.net/gh/GoldenBountybot/golden-bounty-assets@main/b44/logo_192.png';
 
 export default function AppLoadingScreen({ progress = 0 }) {
   const pct = Math.max(0, Math.min(100, Math.round(progress)));
