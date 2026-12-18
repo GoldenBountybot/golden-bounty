@@ -48,7 +48,7 @@ export default function AppLoadingScreen({ progress = 0 }) {
         <div
           style={{
             width: '1.5px', height: '6px',
-            background: 'rgba(150,115,55,0.45)',
+            background: 'rgba(214,172,88,0.8)',
             borderRadius: '1px',
             transform: 'translate(-50%, -50%)',
           }}
@@ -111,7 +111,7 @@ export default function AppLoadingScreen({ progress = 0 }) {
 
       {/* ===== Quad-ring gold emblem with reeded coin medallion ===== */}
       <div
-        className="relative mb-10 lg:scale-110"
+        className="relative mb-12 lg:scale-110"
         style={{ width: '160px', height: '160px', animation: 'appEmblemFloat 4s ease-in-out infinite' }}
       >
         {/* Outer ring — slow spin with 12 gold studs */}
@@ -119,8 +119,8 @@ export default function AppLoadingScreen({ progress = 0 }) {
           className="absolute inset-0"
           style={{
             borderRadius: '50%',
-            border: '2px solid rgba(148,112,52,0.5)',
-            boxShadow: '0 0 24px rgba(200,150,60,0.16), inset 0 0 14px rgba(200,150,60,0.06)',
+            border: '2px solid rgba(226,186,102,0.85)',
+            boxShadow: '0 0 28px rgba(230,180,80,0.34), inset 0 0 14px rgba(230,180,80,0.16)',
             animation: 'appRingOuter 14s linear infinite',
           }}
         >
@@ -136,7 +136,7 @@ export default function AppLoadingScreen({ progress = 0 }) {
             const angle = (i / 24) * 360;
             return (
               <div key={i} className="absolute left-1/2 top-1/2" style={{ transform: `rotate(${angle}deg) translateY(-68px)` }}>
-                <div style={{ width: '3px', height: '3px', borderRadius: '50%', background: 'rgba(176,136,66,0.5)', transform: 'translate(-50%, -50%)' }} />
+                <div style={{ width: '3.5px', height: '3.5px', borderRadius: '50%', background: 'rgba(232,196,116,0.9)', boxShadow: '0 0 4px rgba(230,180,80,0.6)', transform: 'translate(-50%, -50%)' }} />
               </div>
             );
           })}
@@ -147,7 +147,7 @@ export default function AppLoadingScreen({ progress = 0 }) {
           className="absolute inset-[18px]"
           style={{
             borderRadius: '50%',
-            border: '1.5px dashed rgba(158,120,55,0.45)',
+            border: '1.5px dashed rgba(226,186,102,0.8)',
             animation: 'appRingInner 6s linear infinite',
           }}
         />
@@ -157,9 +157,9 @@ export default function AppLoadingScreen({ progress = 0 }) {
           className="absolute inset-[28px] rounded-full"
           style={{
             border: '2px solid transparent',
-            borderTopColor: 'rgba(198,162,84,0.8)',
-            borderLeftColor: 'rgba(150,110,40,0.3)',
-            boxShadow: '0 0 14px rgba(200,150,60,0.18)',
+            borderTopColor: 'rgba(255,219,130,0.98)',
+            borderLeftColor: 'rgba(214,172,88,0.6)',
+            boxShadow: '0 0 18px rgba(240,195,95,0.42)',
             animation: 'appRingMid 4s linear infinite',
           }}
         />
@@ -180,7 +180,7 @@ export default function AppLoadingScreen({ progress = 0 }) {
             className="rounded-full flex items-center justify-center"
             style={{
               width: '80px', height: '80px',
-              border: '3px solid rgba(150,115,55,0.9)',
+              border: '3px solid rgba(232,192,104,1)',
               background: 'radial-gradient(circle, rgba(32,11,58,1), rgba(9,2,18,1))',
               /* One single calm glow. Previously two glow animations (2.2s +
                  3s) ran together and their peaks lined up every few seconds,
@@ -193,72 +193,14 @@ export default function AppLoadingScreen({ progress = 0 }) {
               role="img"
               aria-label="Golden Bounty"
               style={{
-                width: '66px', height: '66px',
+                width: '72px', height: '72px',
                 background: `url(${LOGO_URL}) center/contain no-repeat`,
-                mixBlendMode: 'screen',
-                filter: 'brightness(0.7) saturate(0.9) drop-shadow(0 0 6px rgba(200,150,60,0.25))',
+                filter: 'brightness(1.15) contrast(1.08) saturate(1.1) drop-shadow(0 0 8px rgba(255,215,120,0.45))',
               }}
             />
           </div>
         </div>
       </div>
-
-      {/* ===== Radial gold burst behind wordmark ===== */}
-      <div
-        className="absolute pointer-events-none"
-        style={{
-          width: '340px', height: '60px',
-          background: 'radial-gradient(ellipse, rgba(255,200,80,0.18) 0%, transparent 70%)',
-          animation: 'appRadialBurst 3s ease-in-out infinite',
-          marginTop: '-20px',
-        }}
-      />
-
-      {/* ===== GOLDEN BOUNTY wordmark with shimmer ===== */}
-      <div
-        className="flex items-center gap-3 mb-2 relative"
-        style={{ animation: 'appWordRise 900ms ease-out 200ms both' }}
-      >
-        {/* Left diamond + line */}
-        <div className="flex items-center gap-1.5">
-          <div style={{ width: '36px', height: '1.5px', background: 'linear-gradient(to right, transparent, rgba(190,140,55,0.9))' }} />
-          <div style={{ width: '8px', height: '8px', transform: 'rotate(45deg)', background: 'linear-gradient(135deg, #fff3c4, #b8860b)', boxShadow: '0 0 7px rgba(255,200,80,0.75)' }} />
-        </div>
-        <p
-          className="text-xl lg:text-2xl font-black whitespace-nowrap relative"
-          style={{
-            fontFamily: 'Cinzel, Georgia, serif',
-            fontWeight: 800,
-            letterSpacing: '0.28em',
-            background: 'linear-gradient(110deg, #d4a843 0%, #fff8d4 25%, #ffd75a 50%, #fff8d4 75%, #d4a843 100%)',
-            backgroundSize: '200% auto',
-            WebkitBackgroundClip: 'text',
-            backgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.95)) drop-shadow(0 0 10px rgba(255,200,80,0.55))',
-            animation: 'appWordShimmer 4s linear infinite',
-          }}
-        >
-          GAMORA
-        </p>
-        {/* Right diamond + line */}
-        <div className="flex items-center gap-1.5">
-          <div style={{ width: '8px', height: '8px', transform: 'rotate(45deg)', background: 'linear-gradient(135deg, #fff3c4, #b8860b)', boxShadow: '0 0 7px rgba(255,200,80,0.75)' }} />
-          <div style={{ width: '36px', height: '1.5px', background: 'linear-gradient(to left, transparent, rgba(190,140,55,0.9))' }} />
-        </div>
-      </div>
-
-      {/* Tagline */}
-      <p
-        className="text-[10px] tracking-[0.5em] uppercase mb-9"
-        style={{
-          fontFamily: 'Cinzel, Georgia, serif',
-          color: 'rgba(255,220,150,0.7)',
-          animation: 'appTaglineFade 800ms ease-out 700ms both',
-        }}
-      >
-        ✦ Premium Gaming ✦
-      </p>
 
       {/* ===== Elegant progress bar with glowing leading dot ===== */}
       <div className="relative w-[280px] sm:w-[320px] lg:w-[400px]">
