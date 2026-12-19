@@ -10,7 +10,7 @@ import React from 'react';
 // Same logo artwork as a 25KB 192px copy (the full-size file is 2.1MB and made
 // the loading screen wait seconds on a phone connection). Preloaded in
 // index.html, so it paints with the ring instantly.
-const LOGO_URL = 'https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/4e0abb542bd2afb149a1eae6d34438e2_gamora-splash-logo.png';
+const LOGO_URL = '/gamora-emblem.webp';
 
 export default function AppLoadingScreen({ progress = 0 }) {
   const pct = Math.max(0, Math.min(100, Math.round(progress)));

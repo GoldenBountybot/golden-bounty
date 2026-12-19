@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 
-const SPLASH_LOGO = 'https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/4e0abb542bd2afb149a1eae6d34438e2_gamora-splash-logo.png';
+const SPLASH_LOGO = '/gamora-emblem.webp';
 
 // Purple luxury splash (Phase 1): deep royal-purple gradient backdrop, the
 // GAMORA emblem centred with a soft violet halo, one gold light sweep,

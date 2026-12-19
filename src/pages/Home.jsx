@@ -163,7 +163,7 @@ export default function Home() {
             <div className="shrink-0 w-12 h-12" />
             <div className="flex-1 min-w-0 self-start">
               <FadeImage
-                src="https://base44.app/api/apps/6b1fac6f5372e15c5abc24d2/files/mp/public/6b1fac6f5372e15c5abc24d2/c292efdf6e092f5d127958ca64bcff95_gamora-logo.webp"
+                src="/gamora-wordmark.webp"
                 alt="Gamora"
                 className="-mt-3 translate-x-2 w-full"
                 durationMs={400}
@@ -236,8 +236,8 @@ export default function Home() {
             {/* Game grid */}
             <main id="games" className="scroll-mt-20 py-4">
               <div className="grid grid-cols-3 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-[5px] items-start">
-                {filtered.slice(0, visible).map(g => (
-                  <CasinoGameCard key={g.id} game={{ ...g, title: t(g.titleKey) }} />
+                {filtered.slice(0, visible).map((g, i) => (
+                  <CasinoGameCard key={g.id} priority={i < 9} game={{ ...g, title: t(g.titleKey) }} />
                 ))}
               </div>
               {visible < filtered.length && (

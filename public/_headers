@@ -1,0 +1,15 @@
+# Long-lived caching for artwork that ships with the app.
+/jili/*
+  Cache-Control: public, max-age=2592000
+
+/gamora-*.webp
+  Cache-Control: public, max-age=2592000
+
+/boot-bg.mp4
+  Cache-Control: public, max-age=604800
+
+/banner-*.png
+  Cache-Control: public, max-age=604800
+
+/nav-compact.gif
+  Cache-Control: public, max-age=604800

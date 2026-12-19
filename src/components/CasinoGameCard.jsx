@@ -13,7 +13,7 @@ function providerLabel(game) {
   return head && head.length <= 12 ? head : '';
 }
 
-function CasinoGameCard({ game }) {
+function CasinoGameCard({ game, priority = false }) {
   const path = game.path || `/games/${game.id}`;
 
   // Start preloading this game's assets the moment the player hovers or
@@ -52,7 +52,8 @@ function CasinoGameCard({ game }) {
           alt={game.title}
           className={`absolute inset-0 w-full h-full object-cover origin-center${isPG ? ' scale-[1.16]' : ''}`}
           durationMs={350}
-          loading="lazy"
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : 'auto'}
           decoding="async"
           referrerPolicy="no-referrer"
         />
