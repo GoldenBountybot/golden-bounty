@@ -55,7 +55,7 @@ export default function AgentApplyButton() {
     <div className="dash-card p-4 flex flex-col gap-2">
       <p className="text-sm font-bold" style={{ color: '#fff' }}>{t('Become an Agent')}</p>
       <p className="text-[12px]" style={{ color: 'rgba(255,255,255,0.55)' }}>
-        {t('Apply to become an official Golden Bounty agent and earn from deposits & withdrawals.')}
+        {t('Apply to become an official Gamora agent and earn from deposits & withdrawals.')}
       </p>
       <button onClick={apply} disabled={sending} className="dash-btn-gold w-full py-3 text-sm flex items-center justify-center gap-2">
         {sending

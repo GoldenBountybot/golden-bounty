@@ -28,7 +28,7 @@ export default function Licenses() {
         <div className="dash-card p-5 text-center" style={{ animation: 'dashFadeIn 400ms ease both', background: 'linear-gradient(135deg, rgba(212,175,55,0.10), rgba(255,255,255,0.03))', borderColor: 'rgba(212,175,55,0.4)' }}>
           <Award className="w-9 h-9 mx-auto" style={{ color: '#D4AF37' }} />
           <h2 className="text-lg font-extrabold mt-2" style={{ color: '#fff' }}>Licenses & Certificates</h2>
-          <p className="text-sm mt-1" style={{ color: 'rgba(38,161,123,0.95)' }}>Golden Bounty is authorized by BDS INFO S.A.</p>
+          <p className="text-sm mt-1" style={{ color: 'rgba(38,161,123,0.95)' }}>Gamora is authorized by BDS INFO S.A.</p>
         </div>
 
         <InfoSection title="Authorization Details">

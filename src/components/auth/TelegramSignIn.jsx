@@ -30,7 +30,7 @@ export default function TelegramSignIn({ onSignedIn }) {
     return (
       <div className="text-center space-y-3">
         <p className="text-[#f5e6c8] text-sm font-cinzel">
-          Golden Bounty opens inside Telegram.
+          Gamora opens inside Telegram.
         </p>
         <p className="text-[#f5e6c8]/60 text-xs">
           Launch the app from our Telegram bot to sign in with your Telegram account.
@@ -47,7 +47,7 @@ export default function TelegramSignIn({ onSignedIn }) {
             boxShadow: '0 8px 26px rgba(0,0,0,0.55), 0 0 18px rgba(214,178,98,0.25)',
           }}
         >
-          <Send className="w-4 h-4" /> Open Golden Bounty Bot
+          <Send className="w-4 h-4" /> Open Gamora Bot
         </a>
       </div>
     );

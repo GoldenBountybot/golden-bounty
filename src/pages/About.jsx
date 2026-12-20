@@ -9,13 +9,13 @@ export default function About() {
       <div className="flex flex-col gap-3">
         <div className="dash-card p-5" style={{ animation: 'dashFadeIn 400ms ease both' }}>
           <p className="text-sm leading-relaxed" style={{ color: 'rgba(38,161,123,0.95)' }}>
-            Golden Bounty is a Dubai-based online casino and staking platform that combines exciting casino games with daily earning opportunities.
+            Gamora is a Dubai-based online casino and staking platform that combines exciting casino games with daily earning opportunities.
           </p>
           <p className="text-sm leading-relaxed mt-3" style={{ color: 'rgba(38,161,123,0.95)' }}>
             We offer 12 carefully selected games and flexible Staking Plans that pay daily profit according to the plan you choose.
           </p>
           <p className="text-sm leading-relaxed mt-3" style={{ color: 'rgba(38,161,123,0.95)' }}>
-            Golden Bounty is authorized by BDS INFO S.A. under CONAJZAR Resolution No. 08/2024 (dated 31 January 2024). The Certificate of Adhesion was issued on 24 April 2025. This authorization allows operation in markets outside the territory of Paraguay.
+            Gamora is authorized by BDS INFO S.A. under CONAJZAR Resolution No. 08/2024 (dated 31 January 2024). The Certificate of Adhesion was issued on 24 April 2025. This authorization allows operation in markets outside the territory of Paraguay.
           </p>
         </div>
 

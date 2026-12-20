@@ -23,7 +23,7 @@ export default function CountryBlockedScreen({ country }) {
         </div>
         <h1 className="text-xl font-extrabold" style={{ color: '#D4AF37' }}>Country Blocked</h1>
         <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.7)' }}>
-          Golden Bounty is not available in your region{country ? ` (${country})` : ''}.
+          Gamora is not available in your region{country ? ` (${country})` : ''}.
           Access from this location is restricted under our game providers&apos; licensing terms.
         </p>
         <p className="text-[11px]" style={{ color: 'rgba(255,255,255,0.4)' }}>

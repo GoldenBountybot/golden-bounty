@@ -5,7 +5,7 @@ import { tgInitData, tgUserId } from '@/lib/telegram';
 // launch data and returns the player's session - no email or password.
 export async function telegramSignIn() {
   const initData = tgInitData();
-  if (!initData) throw new Error('Open the app from the Golden Bounty bot to sign in');
+  if (!initData) throw new Error('Open the app from the Gamora bot to sign in');
   const res = await fetch('/api/auth/telegram', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

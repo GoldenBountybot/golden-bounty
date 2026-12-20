@@ -30,7 +30,7 @@ export default function TelegramBotCta() {
           className="text-base font-black italic"
           style={{ fontFamily: 'Rye, Georgia, serif', color: '#2a1a06' }}
         >
-          Play Golden Bounty on Telegram
+          Play Gamora on Telegram
         </span>
       </a>
     </section>

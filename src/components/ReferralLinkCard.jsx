@@ -13,7 +13,7 @@ export default function ReferralLinkCard({ telegramId }) {
 
   const link = `https://t.me/${BOT_USERNAME}?start=ref_${telegramId}`;
   const share = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(
-    'Join me on Golden Bounty and get a $1 bonus straight into your Stack! 🎰',
+    'Join me on Gamora and get a $1 bonus straight into your Stack! 🎰',
   )}`;
 
   const copy = async () => {

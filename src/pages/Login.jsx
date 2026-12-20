@@ -14,7 +14,7 @@ export default function Login() {
     <div className="min-h-screen w-full flex flex-col items-center justify-center px-6 bg-[#0b0805] py-10">
       <img
         src="https://cdn.jsdelivr.net/gh/GoldenBountybot/golden-bounty-assets@main/b44/c39869f00_file_000000003b6c821193c37e7c968d77f2.png"
-        alt="Golden Bounty"
+        alt="Gamora"
         className="w-24 h-24 object-contain mb-4"
       />
       <h1 className="font-cinzel text-2xl font-bold text-[#d4af37] mb-1">GOLDEN BOUNTY</h1>

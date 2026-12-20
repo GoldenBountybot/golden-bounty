@@ -13,7 +13,7 @@ const s = (id) => `${SND}/${id}`;
 
 // ---- Shared assets (logo, plaque, loading screen) ----
 const SHARED = [
-  u('e0ebe2f88_InShot_20260722_150739877.jpg'), // Golden Bounty logo
+  u('e0ebe2f88_InShot_20260722_150739877.jpg'), // Gamora logo
   u('670fa1a3e_generated_image.png'),          // plaque bg (GameTitleBar)
 ];
 

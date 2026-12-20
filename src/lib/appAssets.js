@@ -21,7 +21,7 @@ const u = (id) => `${CDN}/${id}`;
 const SPLASH = [
   // Old splash/loading background images removed — the loading screen now uses the background video only.
   u('179c569bf7b1b446c60093c769a77a18_bg-purple.png'), // app background (purple)
-  u('c39869f00_file_000000003b6c821193c37e7c968d77f2.png'), // Golden Bounty logo
+  u('c39869f00_file_000000003b6c821193c37e7c968d77f2.png'), // Gamora logo
   u('89345e410_file_00000000f5f88207ba2a1422c54f7ec0.png'), // Bounty Bot support logo
   u('e0ebe2f88_InShot_20260722_150739877.jpg'),             // GB logo (shared)
   u('670fa1a3e_generated_image.png'),                      // plaque bg (GameTitleBar)

@@ -4,8 +4,8 @@
 export const WALLETCONNECT_PROJECT_ID = 'da17bc578f57a7ecb96c1ae7f2eb988a';
 
 export const WALLETCONNECT_METADATA = {
-  name: 'Golden Bounty',
-  description: 'Golden Bounty — casino deposit',
+  name: 'Gamora',
+  description: 'Gamora — casino deposit',
   // Shown to the user inside the wallet's connection request — always the
   // brand domain, never the base44 host the Mini App may actually run on.
   url: 'https://golden-bounty.com',

@@ -11,7 +11,7 @@ export function getMetaMaskSdk() {
   if (!sdkInstance) {
     sdkInstance = new MetaMaskSDK({
       dappMetadata: {
-        name: 'Golden Bounty',
+        name: 'Gamora',
         // Always show the brand domain in MetaMask's connection request,
         // never the base44 host the Mini App may actually be served from.
         url: 'https://golden-bounty.com',

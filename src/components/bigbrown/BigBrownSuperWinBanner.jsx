@@ -67,7 +67,7 @@ export default function BigBrownSuperWinBanner({ amount, onClose }) {
 
       <div className="relative w-[92%] max-w-md" style={{ animation: 'saWinPop 0.5s ease-out both' }}>
         {/* The ornate SUPER WIN asset — contains the frame, laurels, gems,
-            "Golden Bounty" headline, "SUPER WIN" title, and the Congratulations
+            "Gamora" headline, "SUPER WIN" title, and the Congratulations
             pill. We overlay the counting amount on top of the pill area. */}
         <img
           src={SUPER_WIN_IMG}

@@ -22,7 +22,7 @@ export default function ResponsibleGaming() {
       <div className="flex flex-col gap-3">
         <div className="dash-card p-5" style={{ animation: 'dashFadeIn 400ms ease both' }}>
           <p className="text-sm leading-relaxed" style={{ color: 'rgba(38,161,123,0.95)' }}>
-            At Golden Bounty, we are committed to promoting responsible gaming.
+            At Gamora, we are committed to promoting responsible gaming.
           </p>
         </div>
 
@@ -60,7 +60,7 @@ export default function ResponsibleGaming() {
         <InfoSection title="Age Restriction">
           <div className="flex items-center gap-2">
             <Clock className="w-4 h-4" style={{ color: '#D4AF37' }} />
-            <span>Golden Bounty is strictly for players aged 18 and over.</span>
+            <span>Gamora is strictly for players aged 18 and over.</span>
           </div>
         </InfoSection>
 

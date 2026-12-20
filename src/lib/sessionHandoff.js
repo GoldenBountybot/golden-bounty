@@ -2,7 +2,7 @@ import { supabase } from '@/api/supabaseClient';
 
 // The app signs in with Telegram launch data, which only exists inside the
 // Telegram client. Opening a page in an external wallet browser (MetaMask)
-// therefore lands on "Golden Bounty opens inside Telegram".
+// therefore lands on "Gamora opens inside Telegram".
 // These helpers carry the CURRENT Supabase session over to that browser in the
 // link, so the deposit page opens already logged in.
 

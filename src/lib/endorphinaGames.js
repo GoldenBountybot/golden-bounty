@@ -6,7 +6,7 @@
 // from the slug — any title whose provider code differs from the derived value
 // gets an explicit `code` override below.
 //
-// Staging node: nodeId 3740 (Brand: Golden Bounty), endo_url https://test.endorphina.network
+// Staging node: nodeId 3740 (Brand: Gamora), endo_url https://test.endorphina.network
 
 // Flip to false to hide all Endorphina titles from the lobby (e.g. while the
 // production key is pending).

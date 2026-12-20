@@ -18,7 +18,7 @@ export default function SiteFooter() {
   return (
     <footer className="max-w-none mx-auto px-4 lg:px-6 py-8" style={{ fontFamily: SANS, borderTop: '1px solid rgba(212,175,55,0.18)' }}>
       <div className="flex flex-col items-center gap-3 text-center">
-        <p className="text-sm font-bold" style={{ color: '#D4AF37' }}>© 2026 Golden Bounty. All rights reserved.</p>
+        <p className="text-sm font-bold" style={{ color: '#D4AF37' }}>© 2026 Gamora. All rights reserved.</p>
         <p className="text-[11px] leading-relaxed max-w-xl" style={{ color: 'rgba(255,255,255,0.5)' }}>
           Dubai-based platform · Licensed by BDS INFO S.A. under CONAJZAR Resolution No. 08/2024 (31 January 2024).<br />
           Certificate issued 24 April 2025. Authorized for markets outside the territory of Paraguay.
