@@ -163,7 +163,7 @@ export default function Home() {
             <div className="shrink-0 w-12 h-12" />
             <div className="flex-1 min-w-0 self-start">
               <FadeImage
-                src="/gamora-wordmark.webp"
+                src="/gamora-logo-animated.webp"
                 alt="Gamora"
                 className="-mt-3 translate-x-2 w-full"
                 durationMs={400}
