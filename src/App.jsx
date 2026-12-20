@@ -112,9 +112,11 @@ const AuthenticatedApp = () => {
     preloadAssets(CRITICAL_ASSETS, (p) => setLoadProgress(Math.min(p, 95)), false, true, true)
       .then(() => { setStaticReady(true); setLoadProgress(100); })
       .catch(() => setStaticReady(true));
-    // Never let image downloading hold the app open: whatever has not landed in
-    // 1.2s keeps loading in the background after entry.
-    const staticCap = setTimeout(() => { setStaticReady(true); setLoadProgress(100); }, 1200);
+    // The lobby's first row (game cards + banners) must be fully decoded before
+    // entry, so the screen is held up to 3.2s instead of 1.2s — the extra ~2s
+    // is exactly what stops cards and banners from visibly downloading once the
+    // app is open. Anything still missing keeps loading in the background.
+    const staticCap = setTimeout(() => { setStaticReady(true); setLoadProgress(100); }, 3200);
     // Global safety net: no matter what happens (a hanging CDN, a stalled
     // decode, anything), never let the loading screen trap the user — force
     // the app open after 15s so they can use it even with missing assets.
@@ -122,7 +124,7 @@ const AuthenticatedApp = () => {
       setStaticReady(true);
       setDataReady(true);
       setLoadProgress(100);
-    }, 4000);
+    }, 7000);
     return () => { clearTimeout(staticCap); clearTimeout(safety); };
   }, []);
 
@@ -135,9 +137,13 @@ const AuthenticatedApp = () => {
     if (isLoadingAuth) return;
     if (!isAuthenticated) { setDataReady(true); return; }
     let alive = true;
-    warmAllAccountData().finally(() => { if (alive) setDataReady(true); });
+    // Admin-uploaded banners, live banners, QR codes and the avatar are only
+    // known once the session exists — they are fetched and decoded here, while
+    // the loading screen is still up, so none of them pops in after entry.
+    Promise.all([warmAllAccountData(), preloadDynamicAssets(base44)])
+      .finally(() => { if (alive) setDataReady(true); });
     // Account data that is slow to arrive fills in on its own after entry.
-    const dataCap = setTimeout(() => { if (alive) setDataReady(true); }, 1500);
+    const dataCap = setTimeout(() => { if (alive) setDataReady(true); }, 3200);
     return () => { alive = false; clearTimeout(dataCap); };
   }, [isLoadingAuth, isAuthenticated]);
 
@@ -159,7 +165,6 @@ const AuthenticatedApp = () => {
     // screenful) at low priority so scrolling the lobby never shows an image
     // downloading.
     preloadAssets(DEFERRED_ASSETS, null, true, false, true);
-    preloadDynamicAssets(base44).catch(() => {});
     preloadAssets(PROVIDER_CARDS_REST, null, true);
     const t = setTimeout(() => { preloadAllGameAssets(); }, 300);
     return () => clearTimeout(t);

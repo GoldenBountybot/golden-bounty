@@ -129,7 +129,17 @@ export const PROVIDER_CARDS_REST = [...PG_CARD_URLS.slice(30), ...JILI_POPULAR_U
 export const CRITICAL_ASSETS = [
   ...SPLASH,
   ...BOTTOM_NAV,
-  BANNERS[0],
+  // All three lobby banners, not just the first: the carousel advances while
+  // the user is still on the first slide, so the others have to be decoded
+  // before entry too.
+  ...BANNERS,
+  // Every custom game cover on the lobby's first rows.
+  ...GAME_CARDS,
+  ...PROMO,
+  // The lobby's first row alternates custom games with PG SOFT / JILI popular
+  // titles, so both leading slices must be ready or the cards visibly stream
+  // in after the app opens.
+  ...PG_CARDS.slice(0, 16),
 ];
 
 // Everything else (other pages, coin logos, VIP badges, remaining provider
