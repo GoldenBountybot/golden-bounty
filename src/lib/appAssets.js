@@ -11,6 +11,7 @@
 import { PG_GAMES } from '@/lib/pgGames';
 import { JILI_GAMES } from '@/lib/jiliGames';
 import { ENDORPHINA_GAMES } from '@/lib/endorphinaGames';
+import { WG_GAMES } from '@/lib/wgGames';
 import { SUPABASE_URL } from '@/api/supabaseClient';
 
 const CDN = 'https://cdn.jsdelivr.net/gh/GoldenBountybot/golden-bounty-assets@main/b44';
@@ -123,6 +124,11 @@ const PG_CARDS = [...PG_CARD_URLS.slice(0, 30), ...JILI_POPULAR_URLS.slice(0, 30
 const ENDO_CARD_URLS = ENDORPHINA_GAMES.map((g) => g.cover).filter(Boolean);
 export const PROVIDER_CARDS_REST = [...PG_CARD_URLS.slice(30), ...JILI_POPULAR_URLS.slice(30), ...JILI_OTHER_URLS, ...ENDO_CARD_URLS.slice(24)];
 
+// The leading covers of each provider catalogue — exactly the tiles the
+// lobby's first rows show, in the same alternating order.
+const coverOf = (g) => g.image || g.cover;
+const firstCovers = (list, n) => list.slice(0, n).map(coverOf).filter(Boolean);
+
 // Only what the user actually SEES on entry (loading screen + home lobby's
 // first screenful). The loading screen waits for these — keeping it short is
 // what makes app entry fast.
@@ -136,10 +142,13 @@ export const CRITICAL_ASSETS = [
   // Every custom game cover on the lobby's first rows.
   ...GAME_CARDS,
   ...PROMO,
-  // The lobby's first row alternates custom games with PG SOFT / JILI popular
-  // titles, so both leading slices must be ready or the cards visibly stream
-  // in after the app opens.
-  ...PG_CARDS.slice(0, 16),
+  // The lobby's first rows alternate PG SOFT, JILI, Endorphina and WG tiles,
+  // so the leading covers of all four catalogues must be decoded before entry
+  // or the cards visibly stream in after the app opens.
+  ...firstCovers(PG_GAMES, 4),
+  ...firstCovers(JILI_GAMES, 4),
+  ...firstCovers(ENDORPHINA_GAMES, 4),
+  ...firstCovers(WG_GAMES, 4),
 ];
 
 // Everything else (other pages, coin logos, VIP badges, remaining provider

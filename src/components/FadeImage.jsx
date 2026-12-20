@@ -14,6 +14,10 @@ export default function FadeImage({
   style = {},
   durationMs = 400,
   decoding = 'async',
+  // Lazy by default for anything the caller marks lazy: the lobby renders
+  // hundreds of covers, and forcing them all eager made them fight over the
+  // connection so the visible tiles trickled in one by one.
+  loading = 'eager',
   ...rest
 }) {
   // If the image is already in the preload cache, we can show it immediately
@@ -52,7 +56,7 @@ export default function FadeImage({
       src={getCachedSrc(src)}
       alt={alt}
       decoding={instantRef.current ? 'sync' : decoding}
-      loading="eager"
+      loading={loading}
       onLoad={onLoad}
       className={className}
       style={{
