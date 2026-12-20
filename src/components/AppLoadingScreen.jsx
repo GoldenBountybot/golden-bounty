@@ -3,7 +3,7 @@ import React from 'react';
 // Premium luxury iconic loading screen (Phase 2) — shown after the cinematic
 // splash while the app preloads assets and auth. Ultra-luxe casino-brand
 // visual language: rotating sunburst rays, quad-ring gold emblem with reeded
-// coin edge + 12 studs, glowing "GOLDEN BOUNTY" wordmark with shimmer sweep,
+// coin edge + 12 studs, glowing "GAMORA" wordmark with shimmer sweep,
 // ornamental corner flourishes, floating gold particles, and an elegant
 // progress bar with a glowing leading dot. Pure loading indicator.
 

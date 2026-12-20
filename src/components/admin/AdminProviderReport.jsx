@@ -106,7 +106,7 @@ export default function AdminProviderReport() {
   const copyReport = () => {
     if (!data) return;
     const lines = [
-      'GOLDEN BOUNTY — TRAFFIC & PERFORMANCE REPORT',
+      'GAMORA — TRAFFIC & PERFORMANCE REPORT',
       `Generated: ${new Date().toISOString().slice(0, 10)}`,
       '',
       'PLAYERS',
